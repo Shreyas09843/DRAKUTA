@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="drakuta">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DRAKUTA — Workspace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════
+   THEMES
+═══════════════════════════════════ */
+:root,[data-theme="drakuta"]{
+  --bg:      #060810;
+  --bg2:     #0a0c18;
+  --surface: rgba(255,255,255,.04);
+  --surface2:rgba(255,255,255,.08);
+  --border:  rgba(255,255,255,.08);
+  --border2: rgba(255,255,255,.15);
+  --text:    #e8eaf6;
+  --muted:   rgba(232,234,246,.45);
+  --topbar:  rgba(6,8,16,.88);
+  --glass-bg:rgba(255,255,255,.04);
+  --noise:   1;
+  --bg-grad1:rgba(79,195,247,.055);
+  --bg-grad2:rgba(124,106,247,.055);
+  --theme-icon: "◑";
+}
+[data-theme="dark"]{
+  --bg:      #0f0f0f;
+  --bg2:     #181818;
+  --surface: rgba(255,255,255,.05);
+  --surface2:rgba(255,255,255,.09);
+  --border:  rgba(255,255,255,.1);
+  --border2: rgba(255,255,255,.18);
+  --text:    #f0f0f0;
+  --muted:   rgba(240,240,240,.5);
+  --topbar:  rgba(15,15,15,.92);
+  --glass-bg:rgba(255,255,255,.05);
+  --noise:   0;
+  --bg-grad1:rgba(100,100,100,.04);
+  --bg-grad2:rgba(60,60,60,.04);
+  --theme-icon: "●";
+}
+/* common tokens */
+:root,
+[data-theme="drakuta"],
+[data-theme="dark"]{
+  --cyan:   #4fc3f7;
+  --purple: #7c6af7;
+  --teal:   #00e5b4;
+  --fd:'Bebas Neue',sans-serif;
+  --fs:'Syne',sans-serif;
+  --fm:'Space Mono',monospace;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--fs);-webkit-font-smoothing:antialiased;transition:background .4s,color .4s}
+body{cursor:none}
+
+/* ═══════════════════════════════════
+   TRIANGULAR CURSOR
+═══════════════════════════════════ */
+#cur-svg{
+  position:fixed;top:0;left:0;
+  pointer-events:none;z-index:9999;
+  width:26px;height:30px;
+  transform-origin:2px 2px;
+  transition:filter .2s;
+  will-change:transform;
+}
+#cur-svg path{
+  fill:#3b9eff;
+  stroke:#1a6fd4;
+  stroke-width:.8;
+  transition:fill .2s,stroke .2s;
+  filter:drop-shadow(0 0 4px rgba(59,158,255,.7));
+}
+body.cur-hover #cur-svg path{
+  fill:#6db8ff;
+  filter:drop-shadow(0 0 8px rgba(59,158,255,.9));
+}
+
+
+/* ═══════════════════════════════════
+   BG / NOISE
+═══════════════════════════════════ */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 60% 50% at 25% 45%,var(--bg-grad1) 0%,transparent 65%),
+             radial-gradient(ellipse 50% 60% at 78% 55%,var(--bg-grad2) 0%,transparent 65%);
+  transition:background .4s;
+}
+.noise{
+  position:fixed;inset:0;pointer-events:none;z-index:1;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity:.03;
+  transition:opacity .4s;
+}
+[data-theme="dark"]  .noise{opacity:0}
+
+/* ═══════════════════════════════════
+   PAGE LAYOUT
+═══════════════════════════════════ */
+#page{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column}
+
+/* ═══════════════════════════════════
+   TOPBAR
+═══════════════════════════════════ */
+#topbar{
+  height:56px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 36px;
+  border-bottom:1px solid var(--border);
+  background:var(--topbar);
+  backdrop-filter:blur(20px);
+  position:relative;z-index:200;
+  transition:background .4s,border-color .4s;
+  opacity:0;animation:fi .5s ease .05s forwards;
+}
+.t-logo{font-family:var(--fd);font-size:22px;letter-spacing:5px;
+  background:linear-gradient(135deg,#fff 0%,var(--cyan) 55%,var(--purple) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+.t-mid{display:flex;align-items:center;gap:16px;font-family:var(--fm);font-size:9px;letter-spacing:2px;color:var(--muted)}
+.t-pip{width:5px;height:5px;border-radius:50%;background:var(--teal);box-shadow:0 0 6px var(--teal);animation:blink 2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+#t-clk{color:var(--cyan)}
+.t-user{display:flex;align-items:center;gap:12px;position:relative}
+.t-av{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,var(--cyan),var(--purple));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--fd);font-size:14px;color:#000;
+  box-shadow:0 0 14px rgba(79,195,247,.3);
+  cursor:none;transition:box-shadow .3s;
+}
+.t-av:hover{box-shadow:0 0 22px rgba(79,195,247,.55)}
+.t-uname{font-family:var(--fm);font-size:9px;letter-spacing:1px;text-align:right;cursor:none}
+.t-ulvl{font-family:var(--fm);font-size:8px;color:var(--cyan);letter-spacing:1px;margin-top:2px;text-align:right}
+
+/* ── profile dropdown ── */
+#profile-menu{
+  position:absolute;top:calc(100% + 10px);right:0;width:220px;
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:14px;padding:8px;
+  opacity:0;pointer-events:none;
+  transform:translateY(-6px) scale(.97);transform-origin:top right;
+  transition:opacity .25s,transform .25s;
+  box-shadow:0 16px 48px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06);
+  backdrop-filter:blur(24px);z-index:300;
+}
+#profile-menu.open{opacity:1;pointer-events:all;transform:translateY(0) scale(1)}
+.pm-head{padding:12px 14px 10px;border-bottom:1px solid var(--border);margin-bottom:6px}
+.pm-name{font-family:var(--fd);font-size:20px;letter-spacing:2px;
+  background:linear-gradient(135deg,var(--text),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.pm-lvl{font-family:var(--fm);font-size:8px;letter-spacing:2px;color:var(--muted);margin-top:2px}
+.pm-item{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 14px;border-radius:9px;
+  font-family:var(--fm);font-size:9px;letter-spacing:1px;color:var(--muted);
+  cursor:none;transition:background .2s,color .2s;
+}
+.pm-item:hover{background:var(--surface2);color:var(--text)}
+.pm-item.danger:hover{background:rgba(240,112,106,.1);color:#f0706a}
+.pm-icon{font-size:14px;width:20px;text-align:center}
+.pm-sep{height:1px;background:var(--border);margin:4px 6px}
+
+/* ═══════════════════════════════════
+   BODY AREA
+═══════════════════════════════════ */
+#body{
+  flex:1;display:flex;align-items:stretch;
+  padding:20px 28px 20px 28px;
+  gap:14px;
+  overflow:hidden;
+  position:relative;
+}
+
+/* ── THEME BUTTON (left, outside glass) ── */
+#theme-btn{
+  position:absolute;
+  left:28px;
+  top:20px;
+  width:34px;height:34px;border-radius:50%;
+  background:var(--surface2);
+  border:1px solid var(--border2);
+  backdrop-filter:blur(12px);
+  display:flex;align-items:center;justify-content:center;
+  cursor:none;
+  z-index:50;
+  transition:all .3s cubic-bezier(.34,1.3,.64,1);
+  box-shadow:0 2px 12px rgba(0,0,0,.3);
+}
+#theme-btn:hover{transform:scale(1.12);box-shadow:0 4px 20px rgba(79,195,247,.2);border-color:rgba(79,195,247,.4)}
+/* the three-color ring showing current theme */
+.theme-ring{
+  width:20px;height:20px;border-radius:50%;
+  position:relative;overflow:hidden;
+  transition:transform .4s cubic-bezier(.34,1.3,.64,1);
+}
+#theme-btn:hover .theme-ring{transform:rotate(90deg)}
+/* drakuta = gradient */
+[data-theme="drakuta"] .theme-ring{background:conic-gradient(var(--cyan) 0deg 120deg,var(--purple) 120deg 240deg,var(--bg) 240deg 360deg)}
+/* dark = charcoal */
+[data-theme="dark"] .theme-ring{background:conic-gradient(#333 0deg 180deg,#111 180deg 360deg)}
+
+/* theme tooltip */
+#theme-tooltip{
+  position:absolute;left:50px;top:50%;transform:translateY(-50%);
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:8px;padding:5px 12px;
+  font-family:var(--fm);font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);
+  white-space:nowrap;pointer-events:none;
+  opacity:0;transform:translateY(-50%) translateX(-4px);
+  transition:opacity .2s,transform .2s;
+}
+#theme-btn:hover + #theme-tooltip,
+#theme-btn:hover ~ #theme-tooltip{opacity:1;transform:translateY(-50%) translateX(0)}
+
+/* ── ENV BUTTON ── */
+#env-btn{
+  position:absolute;
+  left:70px;
+  top:20px;
+  width:34px;height:34px;border-radius:50%;
+  background:var(--surface2);
+  border:1px solid var(--border2);
+  backdrop-filter:blur(12px);
+  display:flex;align-items:center;justify-content:center;
+  cursor:none;z-index:50;
+  font-size:15px;
+  transition:all .3s cubic-bezier(.34,1.3,.64,1);
+  box-shadow:0 2px 12px rgba(0,0,0,.3);
+}
+#env-btn:hover{transform:scale(1.12);box-shadow:0 4px 20px rgba(124,106,247,.25);border-color:rgba(124,106,247,.5)}
+#env-tooltip{
+  position:absolute;left:82px;top:50%;
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:8px;padding:5px 12px;
+  font-family:var(--fm);font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);
+  white-space:nowrap;pointer-events:none;
+  opacity:0;transform:translateY(-50%) translateX(-4px);
+  transition:opacity .2s,transform .2s;
+}
+#env-btn:hover ~ #env-tooltip{opacity:1;transform:translateY(-50%) translateX(0)}
+
+/* ── ENVIRONMENT CANVAS ── */
+#env-canvas{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  opacity:0;transition:opacity .8s ease;
+}
+#env-canvas.show{opacity:1}
+
+/* ── EXPLORE BUTTON (top right, outside glass) ── */
+#explore-wrap{
+  position:absolute;
+  right:28px;
+  top:20px;
+  z-index:50;
+}
+#explore-btn{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:10px 22px;
+  border-radius:10px;
+  background:linear-gradient(135deg,rgba(79,195,247,.14),rgba(124,106,247,.14));
+  border:1px solid rgba(79,195,247,.28);
+  text-decoration:none;cursor:none;
+  font-family:var(--fd);font-size:18px;letter-spacing:4px;
+  background-clip:padding-box;
+  transition:all .3s cubic-bezier(.34,1.2,.64,1);
+  backdrop-filter:blur(10px);
+  box-shadow:0 4px 20px rgba(79,195,247,.1);
+}
+#explore-btn:hover{
+  background:linear-gradient(135deg,rgba(79,195,247,.22),rgba(124,106,247,.22));
+  border-color:rgba(79,195,247,.5);
+  transform:translateY(-2px);
+  box-shadow:0 8px 28px rgba(79,195,247,.18);
+}
+.explore-text{
+  background:linear-gradient(135deg,var(--cyan),var(--purple));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.explore-arrow{
+  color:var(--cyan);font-size:14px;opacity:.8;
+  transition:transform .25s,opacity .25s;
+  display:inline-block;
+}
+#explore-btn:hover .explore-arrow{transform:translateX(4px);opacity:1}
+
+/* ── GLASS CARD ── */
+#glass-card{
+  flex:1;
+  /* push away from theme btn and explore btn */
+  margin-top:52px;
+  background:var(--glass-bg);
+  border:1px solid var(--border2);
+  border-radius:18px;
+  backdrop-filter:blur(24px);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  box-shadow:0 8px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.07);
+  transition:background .4s,border-color .4s;
+  opacity:0;animation:fu .6s ease .2s forwards;
+}
+#glass-card::before{
+  content:'';display:block;height:1px;flex-shrink:0;
+  background:linear-gradient(90deg,transparent,rgba(79,195,247,.3),rgba(124,106,247,.3),transparent);
+}
+
+/* ── TABS ── */
+#tabs{
+  display:flex;border-bottom:1px solid var(--border);
+  padding:0 24px;flex-shrink:0;
+}
+.tab{
+  position:relative;
+  font-family:var(--fm);font-size:9px;letter-spacing:3px;text-transform:uppercase;
+  color:var(--muted);padding:15px 20px 13px;
+  cursor:none;border:none;background:none;
+  transition:color .25s;white-space:nowrap;
+}
+.tab::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:1px;transform:scaleX(0);transform-origin:left;transition:transform .3s ease}
+.tab:hover{color:var(--text)}
+.tab.on{color:var(--text)}
+.tab.on::after{transform:scaleX(1)}
+.tab-dot{display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:8px;vertical-align:middle;transition:box-shadow .3s}
+.tab.on .tab-dot{box-shadow:0 0 8px currentColor}
+.tab[data-t="active"]     .tab-dot,.tab[data-t="active"]::after    {background:var(--cyan)}
+.tab[data-t="pending"]    .tab-dot,.tab[data-t="pending"]::after   {background:#f0a030}
+.tab[data-t="completed"]  .tab-dot,.tab[data-t="completed"]::after {background:var(--purple)}
+.tab[data-t="contributed"].tab-dot,.tab[data-t="contributed"]::after{background:var(--teal)}
+/* make ::after color match — pseudo trick */
+.tab[data-t="active"]::after   {background:var(--cyan)}
+.tab[data-t="pending"]::after  {background:#f0a030}
+.tab[data-t="completed"]::after{background:var(--purple)}
+.tab[data-t="contributed"]::after{background:var(--teal)}
+
+/* ── TAB PANES ── */
+#tab-body{flex:1;overflow:hidden;position:relative}
+.tab-pane{
+  position:absolute;inset:0;padding:24px 28px;
+  overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(79,195,247,.2) transparent;
+  opacity:0;pointer-events:none;transform:translateY(8px);
+  transition:opacity .3s,transform .3s;
+}
+.tab-pane.on{opacity:1;pointer-events:all;transform:translateY(0)}
+
+/* pane summary */
+.pane-summary{display:flex;gap:28px;margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+.ps-item{display:flex;flex-direction:column;gap:3px}
+.ps-val{font-family:var(--fd);font-size:34px;letter-spacing:2px;line-height:1}
+.ps-label{font-family:var(--fm);font-size:8px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+
+/* info banner */
+.pane-banner{
+  font-family:var(--fm);font-size:8px;letter-spacing:2px;color:var(--muted);
+  margin-bottom:14px;padding:10px 14px;border-radius:8px;
+}
+
+/* project rows */
+.proj-list{display:flex;flex-direction:column;gap:9px}
+.proj-row{
+  display:flex;align-items:center;gap:14px;
+  padding:13px 16px;border-radius:10px;
+  border:1px solid var(--border);background:var(--surface);
+  cursor:none;transition:background .25s,border-color .25s,transform .25s;
+}
+.proj-row:hover{background:var(--surface2);border-color:var(--border2);transform:translateX(4px)}
+.proj-color{width:3px;height:36px;border-radius:2px;flex-shrink:0}
+.proj-info{flex:1}
+.proj-name{font-size:13px;font-weight:700;letter-spacing:.02em;margin-bottom:3px}
+.proj-meta{font-family:var(--fm);font-size:8px;color:var(--muted);letter-spacing:.5px}
+.proj-badge{font-family:var(--fm);font-size:7px;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;border-radius:100px;white-space:nowrap;flex-shrink:0}
+.proj-pct{font-family:var(--fd);font-size:22px;min-width:48px;text-align:right;flex-shrink:0}
+
+/* pending yes/no */
+.pend-actions{display:flex;gap:8px;flex-shrink:0}
+.btn-yes,.btn-no{
+  font-family:var(--fm);font-size:8px;letter-spacing:2px;text-transform:uppercase;
+  padding:6px 13px;border-radius:7px;border:1px solid;cursor:none;
+  transition:all .25s cubic-bezier(.34,1.2,.64,1);white-space:nowrap;
+}
+.btn-yes{background:rgba(0,229,180,.1);border-color:rgba(0,229,180,.3);color:var(--teal)}
+.btn-yes:hover{background:rgba(0,229,180,.2);border-color:var(--teal);transform:scale(1.05)}
+.btn-no{background:rgba(240,112,106,.1);border-color:rgba(240,112,106,.3);color:#f0706a}
+.btn-no:hover{background:rgba(240,112,106,.2);border-color:#f0706a;transform:scale(1.05)}
+.proj-row.accepted .btn-yes{background:rgba(0,229,180,.25);border-color:var(--teal);pointer-events:none}
+.proj-row.accepted .btn-no{opacity:.3;pointer-events:none}
+.proj-row.declined .btn-no{background:rgba(240,112,106,.25);border-color:#f0706a;pointer-events:none}
+.proj-row.declined .btn-yes{opacity:.3;pointer-events:none}
+
+.skill-tag{
+  font-family:var(--fm);font-size:7px;letter-spacing:1px;text-transform:uppercase;
+  padding:2px 8px;border-radius:4px;
+  background:rgba(79,195,247,.08);border:1px solid rgba(79,195,247,.15);
+  color:rgba(79,195,247,.7);white-space:nowrap;
+}
+
+/* xp bar */
+.xp-row{display:flex;align-items:center;gap:14px;padding:12px 28px;border-top:1px solid var(--border);flex-shrink:0}
+.xp-l{font-family:var(--fm);font-size:8px;letter-spacing:2px;color:var(--muted);white-space:nowrap}
+.xp-track{flex:1;height:1px;background:rgba(128,128,128,.2);position:relative;overflow:visible}
+.xp-fill{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--purple));transition:width 1.8s cubic-bezier(.16,1,.3,1);box-shadow:0 0 5px rgba(79,195,247,.4);position:relative}
+.xp-fill::after{content:'';position:absolute;right:-2px;top:-2px;width:5px;height:5px;border-radius:50%;background:var(--purple);box-shadow:0 0 7px var(--purple)}
+.xp-r{font-family:var(--fm);font-size:8px;letter-spacing:1px;color:var(--cyan);white-space:nowrap}
+
+/* ═══════════════════════════════════
+   BOTTOM BAR
+═══════════════════════════════════ */
+#bot{
+  height:50px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 36px;
+  border-top:1px solid var(--border);
+  background:var(--topbar);backdrop-filter:blur(20px);
+  position:relative;z-index:200;
+  transition:background .4s,border-color .4s;
+  opacity:0;animation:fi .5s ease .7s forwards;
+}
+.bot-l{display:flex;align-items:center;gap:18px;font-family:var(--fm);font-size:8px;letter-spacing:2px;color:var(--muted)}
+.bot-status{display:flex;align-items:center;gap:6px;padding:3px 10px;border-radius:100px;background:rgba(0,229,180,.08);border:1px solid rgba(0,229,180,.15);color:var(--teal)}
+.bpip{width:4px;height:4px;border-radius:50%;background:var(--teal);animation:blink 2s ease-in-out infinite}
+#rank-btn{color:var(--cyan);cursor:none;padding:2px 8px;border-radius:6px;border:1px solid rgba(79,195,247,.22);background:rgba(79,195,247,.06);transition:all .25s}
+#rank-btn:hover{background:rgba(79,195,247,.13);border-color:rgba(79,195,247,.45)}
+.bot-r{display:flex;align-items:center;gap:12px;font-family:var(--fm);font-size:8px;letter-spacing:2px;color:var(--muted)}
+#sess{color:rgba(79,195,247,.7)}
+
+/* ═══════════════════════════════════
+   LEADERBOARD DROPDOWN (shared)
+═══════════════════════════════════ */
+.lb-dropdown{
+  background:var(--bg2);
+  border:1px solid var(--border2);
+  border-radius:16px;padding:20px;
+  opacity:0;pointer-events:none;
+  transition:opacity .3s,transform .3s;
+  box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.05);
+  backdrop-filter:blur(24px);
+  z-index:500;
+  max-height:380px;overflow-y:auto;
+  scrollbar-width:thin;scrollbar-color:rgba(79,195,247,.2) transparent;
+  transition:background .4s,border-color .4s,opacity .3s,transform .3s;
+}
+/* footer version — rises from bottom */
+#lb-footer-drop{
+  position:fixed;bottom:58px;left:50%;
+  transform:translateX(-50%) translateY(10px);
+  width:430px;
+}
+#lb-footer-drop.open{opacity:1;pointer-events:all;transform:translateX(-50%) translateY(0)}
+/* profile version — drops from profile menu */
+#lb-profile-drop{
+  position:absolute;top:calc(100% + 10px);right:0;
+  width:360px;
+  transform:translateY(-6px) scale(.97);
+  transform-origin:top right;
+}
+#lb-profile-drop.open{opacity:1;pointer-events:all;transform:translateY(0) scale(1)}
+
+.lbd-title{
+  font-family:var(--fd);font-size:22px;letter-spacing:3px;
+  background:linear-gradient(135deg,var(--text),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;
+}
+.lbd-close{
+  font-family:var(--fm);font-size:9px;color:var(--muted);cursor:none;
+  padding:3px 8px;border-radius:5px;border:1px solid var(--border);
+  transition:all .2s;background:none;
+}
+.lbd-close:hover{color:var(--text);border-color:var(--border2)}
+
+.lb-row{
+  display:flex;align-items:center;gap:12px;
+  padding:9px 8px;border-radius:8px;
+  cursor:none;transition:background .2s;
+}
+.lb-row:hover{background:var(--surface)}
+.lb-row.me{background:rgba(79,195,247,.05);border:1px solid rgba(79,195,247,.12)}
+.lb-rank{font-family:var(--fd);font-size:18px;width:22px;text-align:right;flex-shrink:0;color:var(--muted)}
+.lb-rank.top{color:var(--text)}
+.lb-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:12px;color:#000;flex-shrink:0}
+.lb-body{flex:1}
+.lb-name{font-size:11px;font-weight:700;margin-bottom:1px}
+.lb-pts{font-family:var(--fm);font-size:8px;color:var(--muted);letter-spacing:.5px}
+.lb-tier{font-family:var(--fm);font-size:7px;letter-spacing:1px;padding:2px 7px;border-radius:3px;white-space:nowrap;text-transform:uppercase}
+
+/* ── TOAST ── */
+#toast{
+  position:fixed;bottom:64px;left:50%;transform:translateX(-50%) translateY(8px);
+  background:var(--bg2);border:1px solid var(--border2);
+  color:var(--cyan);padding:8px 20px;border-radius:100px;
+  font-family:var(--fm);font-size:9px;letter-spacing:2px;
+  opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;
+  white-space:nowrap;z-index:9000;
+  box-shadow:0 0 20px rgba(79,195,247,.1);
+}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@keyframes fi{from{opacity:0}to{opacity:1}}
+@keyframes fu{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<canvas id="env-canvas"></canvas>
+
+<!-- CUSTOM CURSOR — blue triangle with curved back -->
+<svg id="cur-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 28">
+  <path d="M2,2 L18,12 Q10,14 6,22 Q5,17 2,2 Z"/>
+</svg>
+
+<div id="toast"></div>
+
+<div id="page">
+
+  <!-- TOPBAR -->
+  <header id="topbar">
+    <div class="t-logo">DRAKUTA</div>
+    <div class="t-mid">
+      <div class="t-pip"></div>
+      <span>WORKSPACE</span>
+      <span style="opacity:.3">·</span>
+      <span id="t-clk">--:--:--</span>
+    </div>
+    <div class="t-user">
+      <div>
+        <div class="t-uname">ALEX MERCER</div>
+        <div class="t-ulvl">LV 42 · ARCHITECT</div>
+      </div>
+      <div class="t-av" id="avatar-btn">AM</div>
+
+      <!-- profile dropdown -->
+      <div id="profile-menu">
+        <div class="pm-head">
+          <div class="pm-name">ALEX MERCER</div>
+          <div class="pm-lvl">LV 42 · ARCHITECT · 2,840 XP</div>
+        </div>
+        <div class="pm-item" onclick="toast('Opening profile...')"><span class="pm-icon">👤</span>Profile</div>
+        <div class="pm-item" onclick="toast('Opening achievements...')"><span class="pm-icon">🏆</span>Achievements</div>
+        <div class="pm-item" id="pm-lb-btn"><span class="pm-icon">📊</span>Leaderboard</div>
+        <div class="pm-item" onclick="toast('Opening settings...')"><span class="pm-icon">⚙️</span>Settings</div>
+        <div class="pm-sep"></div>
+        <div class="pm-item danger" onclick="toast('Logging out...')"><span class="pm-icon">🚪</span>Log Out</div>
+      </div>
+
+      <!-- leaderboard dropdown from profile -->
+      <div id="lb-profile-drop" class="lb-dropdown">
+        <div class="lbd-title">LEADERBOARD <button class="lbd-close" onclick="closeLbProfile()">CLOSE ✕</button></div>
+        <div id="lb-profile-rows"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- BODY -->
+  <div id="body">
+
+    <!-- THEME BUTTON -->
+    <div id="theme-btn" onclick="cycleTheme()" title="Change theme">
+      <div class="theme-ring"></div>
+    </div>
+    <div id="theme-tooltip">DRAKUTA THEME</div>
+
+    <!-- ENV BUTTON -->
+    <div id="env-btn" onclick="cycleEnv()" title="Change environment">🌌</div>
+    <div id="env-tooltip">ENVIRONMENT: SPACE</div>
+
+    <!-- EXPLORE BUTTON -->
+    <div id="explore-wrap">
+      <a id="explore-btn" href="explore.html" target="_blank">
+        <span class="explore-text">EXPLORE</span>
+        <span class="explore-arrow">→</span>
+      </a>
+    </div>
+
+    <!-- GLASS CARD -->
+    <div id="glass-card">
+
+      <div id="tabs">
+        <button class="tab on" data-t="active"><span class="tab-dot"></span>Active</button>
+        <button class="tab" data-t="pending"><span class="tab-dot"></span>Pending</button>
+        <button class="tab" data-t="completed"><span class="tab-dot"></span>Completed</button>
+        <button class="tab" data-t="contributed"><span class="tab-dot"></span>Contributed</button>
+      </div>
+
+      <div id="tab-body">
+
+        <!-- ACTIVE -->
+        <div class="tab-pane on" id="pane-active">
+          <div class="pane-summary">
+            <div class="ps-item"><div class="ps-val" style="color:var(--cyan)">11</div><div class="ps-label">Total</div></div>
+            <div class="ps-item"><div class="ps-val">7</div><div class="ps-label">In Progress</div></div>
+            <div class="ps-item"><div class="ps-val">3</div><div class="ps-label">In Review</div></div>
+            <div class="ps-item"><div class="ps-val" style="color:#f0706a">1</div><div class="ps-label">Blocked</div></div>
+          </div>
+          <div class="proj-list">
+            <div class="proj-row"><div class="proj-color" style="background:var(--cyan)"></div><div class="proj-info"><div class="proj-name">NovaPay 2.0</div><div class="proj-meta">SAAS · DUE IN 4 DAYS</div></div><div class="proj-badge" style="background:rgba(79,195,247,.1);color:var(--cyan);border:1px solid rgba(79,195,247,.2)">IN REVIEW</div><div class="proj-pct" style="color:var(--cyan)">87%</div></div>
+            <div class="proj-row"><div class="proj-color" style="background:var(--purple)"></div><div class="proj-info"><div class="proj-name">MindStack AI</div><div class="proj-meta">AI PLATFORM · DUE IN 12 DAYS</div></div><div class="proj-badge" style="background:rgba(124,106,247,.1);color:var(--purple);border:1px solid rgba(124,106,247,.2)">IN PROGRESS</div><div class="proj-pct" style="color:var(--purple)">62%</div></div>
+            <div class="proj-row"><div class="proj-color" style="background:#f0a030"></div><div class="proj-info"><div class="proj-name">VaultSpace CMS</div><div class="proj-meta">PROPTECH · DUE IN 6 DAYS</div></div><div class="proj-badge" style="background:rgba(240,160,48,.1);color:#f0a030;border:1px solid rgba(240,160,48,.2)">IN PROGRESS</div><div class="proj-pct" style="color:#f0a030">74%</div></div>
+            <div class="proj-row"><div class="proj-color" style="background:#f0706a"></div><div class="proj-info"><div class="proj-name">ArenaX Backend</div><div class="proj-meta">GAMETECH · OVERDUE</div></div><div class="proj-badge" style="background:rgba(240,112,106,.1);color:#f0706a;border:1px solid rgba(240,112,106,.2)">BLOCKED</div><div class="proj-pct" style="color:#f0706a">45%</div></div>
+            <div class="proj-row"><div class="proj-color" style="background:var(--teal)"></div><div class="proj-info"><div class="proj-name">EcoLedger v3</div><div class="proj-meta">GREENTECH · DUE IN 18 DAYS</div></div><div class="proj-badge" style="background:rgba(0,229,180,.1);color:var(--teal);border:1px solid rgba(0,229,180,.2)">IN PROGRESS</div><div class="proj-pct" style="color:var(--teal)">38%</div></div>
+            <div class="proj-row"><div class="proj-color" style="background:var(--cyan)"></div><div class="proj-info"><div class="proj-name">PulseRX Dashboard</div><div class="proj-meta">HEALTHTECH · DUE IN 9 DAYS</div></div><div class="proj-badge" style="background:rgba(79,195,247,.1);color:var(--cyan);border:1px solid rgba(79,195,247,.2)">IN PROGRESS</div><div class="proj-pct" style="color:var(--cyan)">55%</div></div>
+          </div>
+        </div>
+
+        <!-- PENDING -->
+        <div class="tab-pane" id="pane-pending">
+          <div class="pane-summary">
+            <div class="ps-item"><div class="ps-val" style="color:#f0a030" id="pend-count">6</div><div class="ps-label">Requests</div></div>
+            <div class="ps-item"><div class="ps-val" id="pend-accepted">0</div><div class="ps-label">Accepted</div></div>
+            <div class="ps-item"><div class="ps-val" id="pend-awaiting">6</div><div class="ps-label">Awaiting Reply</div></div>
+            <div class="ps-item"><div class="ps-val" style="color:var(--teal)" id="pend-confirmed">0</div><div class="ps-label">Admin Confirmed</div></div>
+          </div>
+          <div class="pane-banner" style="background:rgba(79,195,247,.05);border:1px solid rgba(79,195,247,.12)">
+            📋 CLIENT PROJECTS — DRAKUTA MATCHED YOU TO THESE BASED ON YOUR SKILLS · ACCEPT TO SIGNAL INTEREST · ADMIN CONFIRMS BEFORE PROJECT GOES LIVE
+          </div>
+          <div class="proj-list" id="pending-list">
+
+            <div class="proj-row pend-item" id="prow-0" data-name="NexPay Integration" data-client="FinBridge Ltd" data-state="waiting">
+              <div class="proj-color" style="background:#f0a030"></div>
+              <div class="proj-info">
+                <div class="proj-name">NexPay Integration</div>
+                <div class="proj-meta">CLIENT: FINBRIDGE LTD · FINTECH · 3 DEVS NEEDED · POSTED 2 DAYS AGO</div>
+                <div class="proj-skills" style="margin-top:5px;display:flex;gap:6px">
+                  <span class="skill-tag">Node.js</span><span class="skill-tag">Stripe API</span><span class="skill-tag">PostgreSQL</span>
+                </div>
+              </div>
+              <div class="proj-badge pend-badge" style="background:rgba(240,160,48,.1);color:#f0a030;border:1px solid rgba(240,160,48,.2)">OPEN</div>
+              <div class="pend-actions">
+                <button class="btn-yes" onclick="pendAction('prow-0','yes')">✓ Accept</button>
+                <button class="btn-no"  onclick="pendAction('prow-0','no')">✕ Decline</button>
+              </div>
+            </div>
+
+            <div class="proj-row pend-item" id="prow-1" data-name="Nexus API Layer" data-client="VoidX Corp" data-state="waiting">
+              <div class="proj-color" style="background:var(--purple)"></div>
+              <div class="proj-info">
+                <div class="proj-name">Nexus API Layer</div>
+                <div class="proj-meta">CLIENT: VOIDX CORP · BACKEND · 2 DEVS NEEDED · POSTED YESTERDAY</div>
+                <div class="proj-skills" style="margin-top:5px;display:flex;gap:6px">
+                  <span class="skill-tag">Rust</span><span class="skill-tag">REST API</span><span class="skill-tag">Docker</span>
+                </div>
+              </div>
+              <div class="proj-badge pend-badge" style="background:rgba(124,106,247,.1);color:var(--purple);border:1px solid rgba(124,106,247,.2)">OPEN</div>
+              <div class="pend-actions">
+                <button class="btn-yes" onclick="pendAction('prow-1','yes')">✓ Accept</button>
+                <button class="btn-no"  onclick="pendAction('prow-1','no')">✕ Decline</button>
+              </div>
+            </div>
+
+            <div class="proj-row pend-item" id="prow-2" data-name="StormUI Kit" data-client="AeroPlex Inc" data-state="waiting">
+              <div class="proj-color" style="background:var(--cyan)"></div>
+              <div class="proj-info">
+                <div class="proj-name">StormUI Kit</div>
+                <div class="proj-meta">CLIENT: AEROPLEX INC · DESIGN SYSTEM · 4 DEVS NEEDED · POSTED 3 DAYS AGO</div>
+                <div class="proj-skills" style="margin-top:5px;display:flex;gap:6px">
+                  <span class="skill-tag">React</span><span class="skill-tag">Tailwind</span><span class="skill-tag">Figma</span>
+                </div>
+              </div>
+              <div class="proj-badge pend-badge" style="background:rgba(79,195,247,.1);color:var(--cyan);border:1px solid rgba(79,195,247,.2)">OPEN</div>
+              <div class="pend-actions">
+                <button class="btn-yes" onclick="pendAction('prow-2','yes')">✓ Accept</button>
+                <button class="btn-no"  onclick="pendAction('prow-2','no')">✕ Decline</button>
+              </div>
+            </div>
+
+            <div class="proj-row pend-item" id="prow-3" data-name="CoreAuth SDK" data-client="SecureLayer AG" data-state="waiting">
+              <div class="proj-color" style="background:var(--teal)"></div>
+              <div class="proj-info">
+                <div class="proj-name">CoreAuth SDK</div>
+                <div class="proj-meta">CLIENT: SECURELAYER AG · SECURITY · 1 DEV NEEDED · POSTED 5 DAYS AGO</div>
+                <div class="proj-skills" style="margin-top:5px;display:flex;gap:6px">
+                  <span class="skill-tag">OAuth2</span><span class="skill-tag">JWT</span><span class="skill-tag">TypeScript</span>
+                </div>
+              </div>
+              <div class="proj-badge pend-badge" style="background:rgba(0,229,180,.1);color:var(--teal);border:1px solid rgba(0,229,180,.2)">OPEN</div>
+              <div class="pend-actions">
+                <button class="btn-yes" onclick="pendAction('prow-3','yes')">✓ Accept</button>
+                <button class="btn-no"  onclick="pendAction('prow-3','no')">✕ Decline</button>
+              </div>
+            </div>
+
+            <div class="proj-row pend-item" id="prow-4" data-name="DataPulse Analytics" data-client="NovaStat Inc" data-state="waiting">
+              <div class="proj-color" style="background:#f4a261"></div>
+              <div class="proj-info">
+                <div class="proj-name">DataPulse Analytics</div>
+                <div class="proj-meta">CLIENT: NOVASTAT INC · ANALYTICS · 5 DEVS NEEDED · POSTED TODAY</div>
+                <div class="proj-skills" style="margin-top:5px;display:flex;gap:6px">
+                  <span class="skill-tag">Python</span><span class="skill-tag">BigQuery</span><span class="skill-tag">D3.js</span>
+                </div>
+              </div>
+              <div class="proj-badge pend-badge" style="background:rgba(244,162,97,.1);color:#f4a261;border:1px solid rgba(244,162,97,.2)">NEW</div>
+              <div class="pend-actions">
+                <button class="btn-yes" onclick="pendAction('prow-4','yes')">✓ Accept</button>
+                <button class="btn-no"  onclick="pendAction('prow-4','no')">✕ Decline</button>
+              </div>
+            </div>
+
+            <div class="proj-row pend-item" id="prow-5" data-name="VoidX Dashboard" data-client="VoidX Corp" data-state="waiting">
+              <div class="proj-color" style="background:var(--purple)"></div>
+              <div class="proj-info">
+                <div class="proj-name">VoidX Dashboard</div>
+                <div class="proj-meta">CLIENT: VOIDX CORP · SAAS · 2 DEVS NEEDED · POSTED 4 DAYS AGO</div>
+                <div class="proj-skills" style="margin-top:5px;display:flex;gap:6px">
+                  <span class="skill-tag">Vue.js</span><span class="skill-tag">GraphQL</span><span class="skill-tag">AWS</span>
+                </div>
+              </div>
+              <div class="proj-badge pend-badge" style="background:rgba(124,106,247,.1);color:var(--purple);border:1px solid rgba(124,106,247,.2)">OPEN</div>
+              <div class="pend-actions">
+                <button class="btn-yes" onclick="pendAction('prow-5','yes')">✓ Accept</button>
+                <button class="btn-no"  onclick="pendAction('prow-5','no')">✕ Decline</button>
+              </div>
+            </div>
+
+          </div><!-- /pending-list -->
+
+          <!-- Accepted (awaiting admin confirm) section -->
+          <div id="pend-accepted-section" style="margin-top:20px;display:none">
+            <div style="font-family:var(--fm);font-size:8px;letter-spacing:3px;color:var(--muted);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)">
+              ⏳ ACCEPTED — AWAITING ADMIN CONFIRMATION TO MOVE TO ACTIVE
+            </div>
+            <div class="proj-list" id="accepted-list"></div>
+          </div>
+
+        </div>
+
+        <!-- COMPLETED -->
+        <div class="tab-pane" id="pane-completed">
+          <div class="pane-summary">
+            <div class="ps-item"><div class="ps-val" style="color:var(--purple)">47</div><div class="ps-label">All Time</div></div>
+            <div class="ps-item"><div class="ps-val">8</div><div class="ps-label">This Month</div></div>
+            <div class="ps-item"><div class="ps-val" style="color:var(--teal)">91%</div><div class="ps-label">On Time</div></div>
+            <div class="ps-item"><div class="ps-val">23</div><div class="ps-label">This Quarter</div></div>
+          </div>
+          <div class="proj-list">
+            <div class="proj-row"><div class="proj-color" style="background:var(--purple)"></div><div class="proj-info"><div class="proj-name">NovaPay v1.4</div><div class="proj-meta">SAAS · COMPLETED NOV 2024 · CLIENT: FINBRIDGE LTD</div></div><div class="proj-badge" style="background:rgba(124,106,247,.1);color:var(--purple);border:1px solid rgba(124,106,247,.2)">SHIPPED</div><div class="proj-pct" style="color:var(--teal);font-size:18px">✓</div></div>
+            <div class="proj-row"><div class="proj-color" style="background:var(--teal)"></div><div class="proj-info"><div class="proj-name">VaultSpace MVP</div><div class="proj-meta">PROPTECH · COMPLETED OCT 2024 · 3 TEAM MEMBERS</div></div><div class="proj-badge" style="background:rgba(0,229,180,.1);color:var(--teal);border:1px solid rgba(0,229,180,.2)">SHIPPED</div><div class="proj-pct" style="color:var(--teal);font-size:18px">✓</div></div>
+            <div class="proj-row"><div class="proj-color" style="background:var(--cyan)"></div><div class="proj-info"><div class="proj-name">ArenaX v1.0</div><div class="proj-meta">GAMETECH · COMPLETED SEP 2024 · 2M+ USERS</div></div><div class="proj-badge" style="background:rgba(79,195,247,.1);color:var(--cyan);border:1px solid rgba(79,195,247,.2)">SHIPPED</div><div class="proj-pct" style="color:var(--teal);font-size:18px">✓</div></div>
+            <div class="proj-row"><div class="proj-color" style="background:var(--purple)"></div><div class="proj-info"><div class="proj-name">EcoLedger v2</div><div class="proj-meta">GREENTECH · COMPLETED AUG 2024</div></div><div class="proj-badge" style="background:rgba(124,106,247,.1);color:var(--purple);border:1px solid rgba(124,106,247,.2)">SHIPPED</div><div class="proj-pct" style="color:var(--teal);font-size:18px">✓</div></div>
+            <div class="proj-row"><div class="proj-color" style="background:#f4a261"></div><div class="proj-info"><div class="proj-name">PulseRX Alpha</div><div class="proj-meta">HEALTHTECH · COMPLETED JUL 2024 · 50 HOSPITALS</div></div><div class="proj-badge" style="background:rgba(244,162,97,.1);color:#f4a261;border:1px solid rgba(244,162,97,.2)">SHIPPED</div><div class="proj-pct" style="color:var(--teal);font-size:18px">✓</div></div>
+            <div class="proj-row"><div class="proj-color" style="background:var(--cyan)"></div><div class="proj-info"><div class="proj-name">MindStack v1</div><div class="proj-meta">AI · COMPLETED JUN 2024 · 12K TEAMS</div></div><div class="proj-badge" style="background:rgba(79,195,247,.1);color:var(--cyan);border:1px solid rgba(79,195,247,.2)">SHIPPED</div><div class="proj-pct" style="color:var(--teal);font-size:18px">✓</div></div>
+          </div>
+        </div>
+
+        <!-- CONTRIBUTED -->
+        <div class="tab-pane" id="pane-contributed">
+          <div class="pane-summary">
+            <div class="ps-item"><div class="ps-val" style="color:var(--teal)">8</div><div class="ps-label">Donated</div></div>
+            <div class="ps-item"><div class="ps-val">1,247</div><div class="ps-label">Commits</div></div>
+            <div class="ps-item"><div class="ps-val" style="color:var(--cyan)">4.2k</div><div class="ps-label">Community Stars</div></div>
+            <div class="ps-item"><div class="ps-val">312</div><div class="ps-label">Forks</div></div>
+          </div>
+          <div class="pane-banner" style="background:rgba(0,229,180,.05);border:1px solid rgba(0,229,180,.12)">🌿 PERSONAL PROJECTS YOU'VE OPEN-SOURCED TO THE DRAKUTA COMMUNITY</div>
+          <div class="proj-list">
+            <div class="proj-row"><div class="proj-color" style="background:var(--teal)"></div><div class="proj-info"><div class="proj-name">DRAKUTA UI Kit</div><div class="proj-meta">COMPONENT LIBRARY · 441 COMMITS · DONATED JAN 2024</div></div><div class="proj-badge" style="background:rgba(0,229,180,.1);color:var(--teal);border:1px solid rgba(0,229,180,.2)">LIVE</div><div class="proj-pct" style="color:var(--teal)">1.8k★</div></div>
+            <div class="proj-row"><div class="proj-color" style="background:var(--cyan)"></div><div class="proj-info"><div class="proj-name">ReactFlow Pro</div><div class="proj-meta">STATE MANAGEMENT · 187 COMMITS · DONATED MAR 2024</div></div><div class="proj-badge" style="background:rgba(79,195,247,.1);color:var(--cyan);border:1px solid rgba(79,195,247,.2)">LIVE</div><div class="proj-pct" style="color:var(--cyan)">940★</div></div>
+            <div class="proj-row"><div class="proj-color" style="background:var(--purple)"></div><div class="proj-info"><div class="proj-name">AuthLayer SDK</div><div class="proj-meta">SECURITY · 312 COMMITS · DONATED FEB 2024</div></div><div class="proj-badge" style="background:rgba(124,106,247,.1);color:var(--purple);border:1px solid rgba(124,106,247,.2)">LIVE</div><div class="proj-pct" style="color:var(--purple)">672★</div></div>
+            <div class="proj-row"><div class="proj-color" style="background:#f4a261"></div><div class="proj-info"><div class="proj-name">SnapDB ORM</div><div class="proj-meta">DATABASE · 98 COMMITS · DONATED APR 2024</div></div><div class="proj-badge" style="background:rgba(244,162,97,.1);color:#f4a261;border:1px solid rgba(244,162,97,.2)">LIVE</div><div class="proj-pct" style="color:#f4a261">430★</div></div>
+            <div class="proj-row"><div class="proj-color" style="background:var(--teal)"></div><div class="proj-info"><div class="proj-name">EmbedBot Core</div><div class="proj-meta">AI / ML · 209 COMMITS · DONATED MAY 2024</div></div><div class="proj-badge" style="background:rgba(0,229,180,.1);color:var(--teal);border:1px solid rgba(0,229,180,.2)">LIVE</div><div class="proj-pct" style="color:var(--teal)">847★</div></div>
+            <div class="proj-row"><div class="proj-color" style="background:var(--cyan)"></div><div class="proj-info"><div class="proj-name">CacheLayer</div><div class="proj-meta">PERFORMANCE · 64 COMMITS · DONATED JUN 2024</div></div><div class="proj-badge" style="background:rgba(79,195,247,.1);color:var(--cyan);border:1px solid rgba(79,195,247,.2)">LIVE</div><div class="proj-pct" style="color:var(--cyan)">320★</div></div>
+          </div>
+        </div>
+
+      </div><!-- /tab-body -->
+
+      <div class="xp-row">
+        <span class="xp-l">LV 42</span>
+        <div class="xp-track"><div class="xp-fill" id="xpf"></div></div>
+        <span class="xp-r">2,840 / 4,200 XP</span>
+      </div>
+    </div><!-- /glass-card -->
+
+  </div><!-- /body -->
+
+  <!-- BOTTOM -->
+  <footer id="bot">
+    <div class="bot-l">
+      <div class="bot-status"><div class="bpip"></div>ONLINE</div>
+      <span>14-DAY STREAK</span>
+      <span id="rank-btn" onclick="toggleFooterLb()">RANK #7</span>
+      <span>SPRINT ACTIVE</span>
+    </div>
+    <div class="bot-r">
+      <span id="sess">SESSION 00:00</span>
+      <span style="opacity:.3">·</span>
+      <span>V2.4.1</span>
+    </div>
+  </footer>
+</div><!-- /page -->
+
+<!-- FOOTER LEADERBOARD DROPDOWN -->
+<div id="lb-footer-drop" class="lb-dropdown">
+  <div class="lbd-title">LEADERBOARD <button class="lbd-close" onclick="toggleFooterLb()">CLOSE ✕</button></div>
+  <div id="lb-footer-rows"></div>
+</div>
+
+<script>
+/* ══════════════════════════════════
+   SHARED LEADERBOARD DATA
+══════════════════════════════════ */
+const LB_DATA = [
+  {rank:1,init:'NX',name:'NexCoder',   pts:'4,820 XP · 89 projects',tier:'ELITE',   av:'linear-gradient(135deg,#c8a96e,#a07840)', tierStyle:'background:rgba(200,169,110,.12);color:#c8a96e'},
+  {rank:2,init:'ZK',name:'ZeroKnight', pts:'4,210 XP · 71 projects',tier:'PRO',     av:'linear-gradient(135deg,#aaa,#777)',        tierStyle:'background:rgba(124,106,247,.12);color:var(--purple)'},
+  {rank:3,init:'SR',name:'StellarDev', pts:'3,990 XP · 64 projects',tier:'PRO',     av:'linear-gradient(135deg,#b08060,#806040)',  tierStyle:'background:rgba(124,106,247,.12);color:var(--purple)'},
+  {rank:4,init:'PX',name:'PixelForge', pts:'3,440 XP · 58 projects',tier:'ARCHITECT',av:'linear-gradient(135deg,#607090,#405070)', tierStyle:'background:rgba(79,195,247,.1);color:var(--cyan)'},
+  {rank:5,init:'QR',name:'QuantumRift',pts:'3,120 XP · 52 projects',tier:'ARCHITECT',av:'linear-gradient(135deg,#a890c0,#886898)', tierStyle:'background:rgba(79,195,247,.1);color:var(--cyan)'},
+  {rank:6,init:'BT',name:'ByteTitan',  pts:'2,990 XP · 49 projects',tier:'SENIOR',  av:'linear-gradient(135deg,#4fc3f7,#2a90c0)', tierStyle:'background:rgba(79,195,247,.1);color:var(--cyan)'},
+  {rank:7,init:'AM',name:'Alex Mercer',pts:'2,840 XP · 47 projects',tier:'ARCHITECT',av:'linear-gradient(135deg,#4fc3f7,#7c6af7)', tierStyle:'background:rgba(79,195,247,.12);color:var(--cyan);border:1px solid rgba(79,195,247,.2)',me:true},
+  {rank:8,init:'VX',name:'VoidX',      pts:'2,610 XP · 44 projects',tier:'ARCHITECT',av:'linear-gradient(135deg,#b8a070,#987050)', tierStyle:'background:rgba(79,195,247,.1);color:var(--cyan)'},
+];
+
+function buildLbHtml(){
+  return LB_DATA.map(d=>`
+    <div class="lb-row${d.me?' me':''}">
+      <div class="lb-rank${d.rank<=3?' top':''}">${d.rank}</div>
+      <div class="lb-av" style="background:${d.av}">${d.init}</div>
+      <div class="lb-body">
+        <div class="lb-name" ${d.me?'style="color:var(--cyan)"':''}>${d.name}${d.me?' <span style="font-size:8px;opacity:.5;font-family:var(--fm)">you</span>':''}</div>
+        <div class="lb-pts">${d.pts}</div>
+      </div>
+      <div class="lb-tier" style="${d.tierStyle}">${d.tier}</div>
+    </div>`).join('')
+}
+document.getElementById('lb-footer-rows').innerHTML = buildLbHtml()
+document.getElementById('lb-profile-rows').innerHTML = buildLbHtml()
+
+/* ══════════════════════════════════
+   CURSOR (no ring)
+══════════════════════════════════ */
+const curSvg=document.getElementById('cur-svg')
+let mx=0,my=0
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX; my=e.clientY
+  curSvg.style.transform=`translate(${mx}px,${my}px)`
+})
+const HOVSEL=['.tab','.proj-row','.pm-item','.lb-row','#rank-btn','#avatar-btn','.btn-yes','.btn-no','#explore-btn','#theme-btn','#env-btn','.lbd-close','button']
+function attachHover(){
+  document.querySelectorAll(HOVSEL.join(',')).forEach(el=>{
+    if(el._hov) return; el._hov=true
+    el.addEventListener('mouseenter',()=>document.body.classList.add('cur-hover'))
+    el.addEventListener('mouseleave',()=>document.body.classList.remove('cur-hover'))
+  })
+}
+attachHover()
+
+/* ══════════════════════════════════
+   ENVIRONMENT ENGINE
+══════════════════════════════════ */
+const envCanvas=document.getElementById('env-canvas')
+const ec=envCanvas.getContext('2d')
+let envW,envH,envAnim,envIdx=0
+
+const ENVS=[
+  {name:'OFF',     icon:'✦',  fn:null},
+  {name:'SPACE',   icon:'🌌', fn:drawSpace},
+  {name:'FOREST',  icon:'🌿', fn:drawGrass},
+  {name:'OCEAN',   icon:'🌊', fn:drawWater},
+  {name:'INFERNO', icon:'🔥', fn:drawFire},
+  {name:'STONE',   icon:'🪨', fn:drawStone},
+  {name:'ICE',     icon:'❄️', fn:drawIce},
+  {name:'NEON CITY',icon:'🏙', fn:drawNeon},
+  {name:'MARS',    icon:'🔴', fn:drawMars},
+  {name:'PLUTO',   icon:'🪐', fn:drawPluto},
+  {name:'JUPITER', icon:'🟠', fn:drawJupiter},
+]
+
+function resizeEnv(){
+  envW=envCanvas.width=window.innerWidth
+  envH=envCanvas.height=window.innerHeight
+}
+resizeEnv()
+window.addEventListener('resize',resizeEnv)
+
+/* ── particles pool ── */
+function makeParticles(n,init){
+  const arr=[]
+  for(let i=0;i<n;i++){const p={};init(p,true);arr.push(p)}
+  return arr
+}
+
+/* ── SPACE — star field + shooting stars ── */
+let spaceStars=[], shooters=[]
+function initSpaceStar(p,rnd){
+  p.x=rnd?Math.random()*2-1:Math.random()
+  p.y=rnd?Math.random()*2-1:Math.random()
+  if(!rnd){p.x=Math.random();p.y=Math.random()}
+  p.z=Math.random()
+  p.pz=p.z
+}
+function initShooter(p){
+  p.x=Math.random()*envW; p.y=Math.random()*envH*.4
+  p.vx=(Math.random()*3+2)*(Math.random()<.5?1:-1)
+  p.vy=Math.random()*2+1
+  p.life=1; p.decay=Math.random()*.015+.008
+  p.len=Math.random()*80+40
+}
+spaceStars=makeParticles(200,initSpaceStar)
+shooters=makeParticles(3,initShooter)
+
+function drawSpace(t){
+  ec.fillStyle='rgba(6,8,16,0)'
+  ec.clearRect(0,0,envW,envH)
+  // stars with z-depth
+  spaceStars.forEach(p=>{
+    p.pz=p.z
+    p.z-=.002
+    if(p.z<=0){initSpaceStar(p,false);p.pz=p.z=Math.random()*.5+.5}
+    const sx=(p.x-.5)*(envW/p.z)+envW/2
+    const sy=(p.y-.5)*(envH/p.z)+envH/2
+    const ox=(p.x-.5)*(envW/p.pz)+envW/2
+    const oy=(p.y-.5)*(envH/p.pz)+envH/2
+    if(sx<0||sx>envW||sy<0||sy>envH) return
+    const size=Math.max(.3,(1-p.z)*2.5)
+    const alpha=Math.min(1,(1-p.z)*1.4)
+    ec.strokeStyle=`rgba(200,220,255,${alpha})`
+    ec.lineWidth=size
+    ec.beginPath();ec.moveTo(ox,oy);ec.lineTo(sx,sy);ec.stroke()
+  })
+  // shooting stars
+  shooters.forEach(p=>{
+    p.x+=p.vx*2;p.y+=p.vy*2;p.life-=p.decay
+    if(p.life<=0||p.x<-200||p.x>envW+200||p.y>envH+100) initShooter(p)
+    const g=ec.createLinearGradient(p.x,p.y,p.x-p.vx/Math.abs(p.vx)*p.len,p.y-p.vy/Math.abs(p.vy)*p.len*.6)
+    g.addColorStop(0,`rgba(150,220,255,${p.life*.6})`)
+    g.addColorStop(1,'rgba(150,220,255,0)')
+    ec.strokeStyle=g;ec.lineWidth=1.5
+    ec.beginPath();ec.moveTo(p.x,p.y);ec.lineTo(p.x-p.vx*8,p.y-p.vy*8);ec.stroke()
+  })
+}
+
+/* ── GRASS — floating leaves + fireflies ── */
+let leaves=[], flies=[]
+function initLeaf(p,rnd){
+  p.x=rnd?Math.random()*envW:-20
+  p.y=rnd?Math.random()*envH:Math.random()*envH*.7
+  p.vx=Math.random()*.8+.3;p.vy=Math.random()*.3-.15
+  p.rot=Math.random()*Math.PI*2;p.rv=(Math.random()-.5)*.04
+  p.size=Math.random()*10+6
+  p.alpha=Math.random()*.4+.2
+  const g=['rgba(80,180,80,','rgba(60,160,60,','rgba(100,200,80,','rgba(140,200,60,']
+  p.col=g[Math.floor(Math.random()*g.length)]
+}
+function initFly(p,rnd){
+  p.x=rnd?Math.random()*envW:Math.random()*envW
+  p.y=rnd?Math.random()*envH:envH+10
+  p.vx=(Math.random()-.5)*.4;p.vy=-(Math.random()*.6+.2)
+  p.flicker=Math.random()*Math.PI*2;p.fspeed=Math.random()*.08+.04
+  p.size=Math.random()*3+1.5
+}
+leaves=makeParticles(40,initLeaf)
+flies=makeParticles(25,initFly)
+
+function drawGrass(t){
+  ec.clearRect(0,0,envW,envH)
+  // soft green fog at bottom
+  const bgr=ec.createLinearGradient(0,envH*.6,0,envH)
+  bgr.addColorStop(0,'rgba(30,80,20,0)')
+  bgr.addColorStop(1,'rgba(20,60,10,.12)')
+  ec.fillStyle=bgr;ec.fillRect(0,envH*.6,envW,envH*.4)
+  // leaves
+  leaves.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.rot+=p.rv
+    if(p.x>envW+30) initLeaf(p,false)
+    ec.save();ec.translate(p.x,p.y);ec.rotate(p.rot)
+    ec.beginPath();ec.ellipse(0,0,p.size,p.size*.45,0,0,Math.PI*2)
+    ec.fillStyle=p.col+p.alpha+')';ec.fill()
+    ec.restore()
+  })
+  // fireflies
+  flies.forEach(p=>{
+    p.x+=p.vx+(Math.random()-.5)*.3
+    p.y+=p.vy
+    p.flicker+=p.fspeed
+    if(p.y<-20) initFly(p,false)
+    const a=.3+Math.sin(p.flicker)*.25
+    ec.beginPath();ec.arc(p.x,p.y,p.size,0,Math.PI*2)
+    ec.fillStyle=`rgba(200,255,80,${a})`;ec.fill()
+    const glow=ec.createRadialGradient(p.x,p.y,0,p.x,p.y,p.size*5)
+    glow.addColorStop(0,`rgba(160,255,60,${a*.3})`)
+    glow.addColorStop(1,'rgba(160,255,60,0)')
+    ec.fillStyle=glow;ec.beginPath();ec.arc(p.x,p.y,p.size*5,0,Math.PI*2);ec.fill()
+  })
+}
+
+/* ── WATER — ripples + bubbles ── */
+let ripples=[], bubbles=[]
+function initRipple(p,rnd){
+  p.x=Math.random()*envW
+  p.y=rnd?Math.random()*envH:Math.random()*envH
+  p.r=rnd?Math.random()*80:2
+  p.maxR=Math.random()*120+40
+  p.alpha=rnd?.3:Math.random()*.35+.2
+  p.speed=Math.random()*.6+.4
+  p.color=Math.random()<.6?'79,195,247':'100,180,255'
+}
+function initBubble(p,rnd){
+  p.x=Math.random()*envW
+  p.y=rnd?Math.random()*envH:envH+10
+  p.vy=-(Math.random()*.7+.3)
+  p.vx=(Math.random()-.5)*.3
+  p.r=Math.random()*5+2
+  p.alpha=Math.random()*.3+.1
+  p.wobble=Math.random()*Math.PI*2
+  p.wspeed=Math.random()*.04+.02
+}
+ripples=makeParticles(15,p=>initRipple(p,true))
+bubbles=makeParticles(35,p=>initBubble(p,true))
+// Stagger ripple timers
+setTimeout(()=>setInterval(()=>{const p=ripples[Math.floor(Math.random()*ripples.length)];initRipple(p,false)},800),200)
+
+function drawWater(t){
+  ec.clearRect(0,0,envW,envH)
+  // subtle water tint
+  const wg=ec.createLinearGradient(0,0,0,envH)
+  wg.addColorStop(0,'rgba(10,30,60,.08)')
+  wg.addColorStop(1,'rgba(0,80,120,.14)')
+  ec.fillStyle=wg;ec.fillRect(0,0,envW,envH)
+  // ripples
+  ripples.forEach(p=>{
+    p.r+=p.speed
+    p.alpha-=p.speed*.003
+    if(p.r>=p.maxR||p.alpha<=0) initRipple(p,false)
+    ec.beginPath();ec.arc(p.x,p.y,p.r,0,Math.PI*2)
+    ec.strokeStyle=`rgba(${p.color},${p.alpha})`
+    ec.lineWidth=1.2;ec.stroke()
+  })
+  // bubbles
+  bubbles.forEach(p=>{
+    p.y+=p.vy;p.x+=p.vx;p.wobble+=p.wspeed
+    p.x+=Math.sin(p.wobble)*.3
+    if(p.y<-20) initBubble(p,false)
+    ec.beginPath();ec.arc(p.x,p.y,p.r,0,Math.PI*2)
+    ec.strokeStyle=`rgba(150,220,255,${p.alpha})`;ec.lineWidth=.8;ec.stroke()
+    // highlight
+    ec.beginPath();ec.arc(p.x-p.r*.3,p.y-p.r*.3,p.r*.25,0,Math.PI*2)
+    ec.fillStyle=`rgba(255,255,255,${p.alpha*.8})`;ec.fill()
+  })
+}
+
+/* ── FIRE — ember particles + heat shimmer ── */
+let embers=[], smoke=[]
+function initEmber(p,rnd){
+  p.x=rnd?Math.random()*envW:Math.random()*envW
+  p.y=rnd?Math.random()*envH:envH+Math.random()*40
+  p.vx=(Math.random()-.5)*1.2
+  p.vy=-(Math.random()*2.5+1.2)
+  p.life=rnd?Math.random():1
+  p.decay=Math.random()*.012+.005
+  p.size=Math.random()*4+1.5
+  p.hot=Math.random()>.5
+}
+function initSmoke(p,rnd){
+  p.x=rnd?Math.random()*envW:Math.random()*envW
+  p.y=rnd?Math.random()*envH:envH+20
+  p.vx=(Math.random()-.5)*.5
+  p.vy=-(Math.random()*.8+.3)
+  p.r=Math.random()*30+10
+  p.life=rnd?Math.random():.8
+  p.decay=Math.random()*.004+.002
+}
+embers=makeParticles(80,p=>initEmber(p,true))
+smoke=makeParticles(20,p=>initSmoke(p,true))
+
+function drawFire(t){
+  ec.clearRect(0,0,envW,envH)
+  // ground glow
+  const fg=ec.createLinearGradient(0,envH*.7,0,envH)
+  fg.addColorStop(0,'rgba(200,60,0,0)')
+  fg.addColorStop(1,'rgba(220,80,0,.18)')
+  ec.fillStyle=fg;ec.fillRect(0,envH*.7,envW,envH*.3)
+  // smoke
+  smoke.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.life-=p.decay;p.r+=.3
+    if(p.life<=0||p.y<-p.r*2) initSmoke(p,false)
+    ec.beginPath();ec.arc(p.x,p.y,p.r,0,Math.PI*2)
+    ec.fillStyle=`rgba(60,30,20,${p.life*.06})`;ec.fill()
+  })
+  // embers
+  embers.forEach(p=>{
+    p.x+=p.vx+(Math.random()-.5)*.4
+    p.y+=p.vy;p.life-=p.decay
+    p.vy+=-.005 // updraft
+    if(p.life<=0||p.y<-20) initEmber(p,false)
+    // hot white core → orange → red
+    const a=p.life
+    const col=p.hot
+      ?`rgba(255,${Math.floor(200*p.life)},${Math.floor(50*p.life)},${a})`
+      :`rgba(255,${Math.floor(100*p.life)},0,${a*.7})`
+    ec.beginPath();ec.arc(p.x,p.y,p.size*p.life,0,Math.PI*2)
+    ec.fillStyle=col;ec.fill()
+    if(p.life>.5){
+      const glow=ec.createRadialGradient(p.x,p.y,0,p.x,p.y,p.size*4)
+      glow.addColorStop(0,`rgba(255,120,0,${a*.2})`)
+      glow.addColorStop(1,'rgba(255,60,0,0)')
+      ec.fillStyle=glow;ec.beginPath();ec.arc(p.x,p.y,p.size*4,0,Math.PI*2);ec.fill()
+    }
+  })
+}
+
+/* ── STONE — dust motes + falling pebbles ── */
+let stoneDust=[],stonePeb=[]
+function initDust(p,rnd){
+  p.x=rnd?Math.random()*envW:Math.random()*envW
+  p.y=rnd?Math.random()*envH:-5
+  p.vx=(Math.random()-.5)*.25; p.vy=Math.random()*.4+.1
+  p.r=Math.random()*2.5+.5; p.alpha=Math.random()*.25+.08
+  const g=['rgba(160,145,120,','rgba(130,118,100,','rgba(180,165,140,']
+  p.col=g[Math.floor(Math.random()*g.length)]
+}
+function initPeb(p,rnd){
+  p.x=rnd?Math.random()*envW:Math.random()*envW
+  p.y=rnd?Math.random()*envH:-10
+  p.vy=Math.random()*1.2+.5; p.vx=(Math.random()-.5)*.3
+  p.w=Math.random()*8+3; p.h=Math.random()*5+2
+  p.rot=Math.random()*Math.PI; p.alpha=Math.random()*.3+.1
+}
+stoneDust=makeParticles(80,p=>initDust(p,true))
+stonePeb=makeParticles(18,p=>initPeb(p,true))
+function drawStone(t){
+  ec.clearRect(0,0,envW,envH)
+  const g=ec.createLinearGradient(0,0,0,envH)
+  g.addColorStop(0,'rgba(60,52,42,.10)'); g.addColorStop(1,'rgba(40,34,28,.18)')
+  ec.fillStyle=g; ec.fillRect(0,0,envW,envH)
+  stoneDust.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy
+    if(p.y>envH+5) initDust(p,false)
+    ec.beginPath(); ec.arc(p.x,p.y,p.r,0,Math.PI*2)
+    ec.fillStyle=p.col+p.alpha+')'; ec.fill()
+  })
+  stonePeb.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy; p.rot+=.01
+    if(p.y>envH+10) initPeb(p,false)
+    ec.save(); ec.translate(p.x,p.y); ec.rotate(p.rot)
+    ec.beginPath(); ec.ellipse(0,0,p.w,p.h,0,0,Math.PI*2)
+    ec.fillStyle=`rgba(140,128,108,${p.alpha})`; ec.fill()
+    ec.restore()
+  })
+}
+
+/* ── ICE — snowflakes + frozen crystals ── */
+let snowflakes=[],iceShards=[]
+function initSnow(p,rnd){
+  p.x=rnd?Math.random()*envW:Math.random()*envW
+  p.y=rnd?Math.random()*envH:-5
+  p.vx=(Math.random()-.5)*.5; p.vy=Math.random()*.8+.2
+  p.r=Math.random()*3+.8; p.alpha=Math.random()*.5+.2
+  p.wobble=Math.random()*Math.PI*2; p.ws=Math.random()*.03+.01
+}
+function initShard(p,rnd){
+  p.x=rnd?Math.random()*envW:Math.random()*envW
+  p.y=rnd?Math.random()*envH:-10
+  p.vy=Math.random()*1.5+.4; p.rot=Math.random()*Math.PI
+  p.size=Math.random()*14+6; p.alpha=Math.random()*.25+.1
+}
+snowflakes=makeParticles(90,p=>initSnow(p,true))
+iceShards=makeParticles(20,p=>initShard(p,true))
+function drawIce(t){
+  ec.clearRect(0,0,envW,envH)
+  const g=ec.createLinearGradient(0,0,0,envH)
+  g.addColorStop(0,'rgba(180,220,255,.07)'); g.addColorStop(1,'rgba(100,180,255,.12)')
+  ec.fillStyle=g; ec.fillRect(0,0,envW,envH)
+  snowflakes.forEach(p=>{
+    p.wobble+=p.ws; p.x+=p.vx+Math.sin(p.wobble)*.4; p.y+=p.vy
+    if(p.y>envH+5) initSnow(p,false)
+    ec.beginPath(); ec.arc(p.x,p.y,p.r,0,Math.PI*2)
+    ec.fillStyle=`rgba(200,235,255,${p.alpha})`; ec.fill()
+  })
+  iceShards.forEach(p=>{
+    p.y+=p.vy; p.rot+=.008
+    if(p.y>envH+15) initShard(p,false)
+    ec.save(); ec.translate(p.x,p.y); ec.rotate(p.rot)
+    // hexagonal shard
+    ec.beginPath()
+    for(let i=0;i<6;i++){const a=i*Math.PI/3;ec.lineTo(Math.cos(a)*p.size,Math.sin(a)*p.size)}
+    ec.closePath()
+    ec.strokeStyle=`rgba(160,220,255,${p.alpha})`; ec.lineWidth=.8; ec.stroke()
+    ec.fillStyle=`rgba(200,240,255,${p.alpha*.3})`; ec.fill()
+    ec.restore()
+  })
+}
+
+/* ── NEON CITY — rain + neon streaks ── */
+let neonRain=[],neonSigns=[]
+function initRainDrop(p,rnd){
+  p.x=rnd?Math.random()*envW:Math.random()*envW
+  p.y=rnd?Math.random()*envH:-5
+  p.vy=Math.random()*8+6; p.len=Math.random()*18+8; p.alpha=Math.random()*.4+.1
+  const cols=['rgba(255,0,200,','rgba(0,255,200,','rgba(100,100,255,','rgba(255,80,0,']
+  p.col=cols[Math.floor(Math.random()*cols.length)]
+}
+function initNeonSign(p,rnd){
+  p.x=rnd?Math.random()*envW:Math.random()*envW
+  p.y=rnd?Math.random()*envH*.8:Math.random()*envH*.8
+  p.w=Math.random()*120+40; p.h=Math.random()*8+4
+  p.flicker=Math.random()*Math.PI*2; p.fspeed=Math.random()*.1+.02
+  const cols=['rgba(255,0,180,','rgba(0,255,200,','rgba(80,120,255,','rgba(255,100,0,']
+  p.col=cols[Math.floor(Math.random()*cols.length)]
+}
+neonRain=makeParticles(120,p=>initRainDrop(p,true))
+neonSigns=makeParticles(12,p=>initNeonSign(p,true))
+function drawNeon(t){
+  ec.clearRect(0,0,envW,envH)
+  // ground reflection
+  const rg=ec.createLinearGradient(0,envH*.75,0,envH)
+  rg.addColorStop(0,'rgba(0,0,0,0)'); rg.addColorStop(1,'rgba(10,0,30,.25)')
+  ec.fillStyle=rg; ec.fillRect(0,envH*.75,envW,envH*.25)
+  neonSigns.forEach(p=>{
+    p.flicker+=p.fspeed
+    const a=.08+Math.abs(Math.sin(p.flicker))*.12
+    ec.fillStyle=p.col+a+')'; ec.fillRect(p.x-p.w/2,p.y,p.w,p.h)
+    // glow
+    const gw=ec.createLinearGradient(p.x-p.w/2,p.y,p.x+p.w/2,p.y)
+    gw.addColorStop(0,'rgba(0,0,0,0)'); gw.addColorStop(.5,p.col+a*.5+')'); gw.addColorStop(1,'rgba(0,0,0,0)')
+    ec.fillStyle=gw; ec.fillRect(p.x-p.w/2,p.y-10,p.w,30)
+  })
+  neonRain.forEach(p=>{
+    p.y+=p.vy
+    if(p.y>envH+5) initRainDrop(p,false)
+    ec.beginPath(); ec.moveTo(p.x,p.y); ec.lineTo(p.x+1,p.y+p.len)
+    ec.strokeStyle=p.col+p.alpha+')'; ec.lineWidth=.8; ec.stroke()
+  })
+}
+
+/* ── MARS — red dust storm ── */
+let marsDust=[],marsRocks=[]
+function initMarsDust(p,rnd){
+  p.x=rnd?Math.random()*envW:-10
+  p.y=rnd?Math.random()*envH:Math.random()*envH
+  p.vx=Math.random()*2.5+1; p.vy=(Math.random()-.5)*.5
+  p.r=Math.random()*4+1; p.alpha=Math.random()*.3+.05
+  const g=['rgba(200,80,40,','rgba(180,60,30,','rgba(220,100,50,','rgba(160,70,35,']
+  p.col=g[Math.floor(Math.random()*g.length)]
+}
+function initMarsRock(p,rnd){
+  p.x=rnd?Math.random()*envW:-20
+  p.y=rnd?Math.random()*envH*.8:Math.random()*envH*.8
+  p.vx=Math.random()*1.5+.5; p.w=Math.random()*16+6; p.h=Math.random()*10+4
+  p.rot=Math.random()*Math.PI; p.alpha=Math.random()*.2+.08
+}
+marsDust=makeParticles(100,p=>initMarsDust(p,true))
+marsRocks=makeParticles(15,p=>initMarsRock(p,true))
+function drawMars(t){
+  ec.clearRect(0,0,envW,envH)
+  const g=ec.createLinearGradient(0,0,0,envH)
+  g.addColorStop(0,'rgba(180,60,20,.09)'); g.addColorStop(1,'rgba(140,40,10,.18)')
+  ec.fillStyle=g; ec.fillRect(0,0,envW,envH)
+  marsDust.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy
+    if(p.x>envW+5) initMarsDust(p,false)
+    ec.beginPath(); ec.arc(p.x,p.y,p.r,0,Math.PI*2)
+    ec.fillStyle=p.col+p.alpha+')'; ec.fill()
+  })
+  marsRocks.forEach(p=>{
+    p.x+=p.vx; p.rot+=.005
+    if(p.x>envW+20) initMarsRock(p,false)
+    ec.save(); ec.translate(p.x,p.y); ec.rotate(p.rot)
+    ec.beginPath(); ec.ellipse(0,0,p.w,p.h,0,0,Math.PI*2)
+    ec.fillStyle=`rgba(160,70,40,${p.alpha})`; ec.fill()
+    ec.restore()
+  })
+}
+
+/* ── PLUTO — slow nitrogen ice crystals + dark fog ── */
+let plutoFog=[],plutoIce=[]
+function initFog(p,rnd){
+  p.x=rnd?Math.random()*envW:Math.random()<.5?-100:envW+100
+  p.y=rnd?Math.random()*envH:Math.random()*envH
+  p.vx=(Math.random()-.5)*.15; p.vy=(Math.random()-.5)*.1
+  p.r=Math.random()*80+40; p.alpha=Math.random()*.06+.02
+  p.drift=Math.random()*Math.PI*2; p.ds=.003+Math.random()*.004
+}
+function initPlutoIce(p,rnd){
+  p.x=rnd?Math.random()*envW:Math.random()*envW
+  p.y=rnd?Math.random()*envH:-8
+  p.vy=Math.random()*.3+.05; p.vx=(Math.random()-.5)*.15
+  p.size=Math.random()*6+2; p.rot=Math.random()*Math.PI; p.alpha=Math.random()*.3+.1
+}
+plutoFog=makeParticles(25,p=>initFog(p,true))
+plutoIce=makeParticles(50,p=>initPlutoIce(p,true))
+function drawPluto(t){
+  ec.clearRect(0,0,envW,envH)
+  const g=ec.createLinearGradient(0,0,0,envH)
+  g.addColorStop(0,'rgba(30,20,60,.08)'); g.addColorStop(1,'rgba(15,10,40,.15)')
+  ec.fillStyle=g; ec.fillRect(0,0,envW,envH)
+  plutoFog.forEach(p=>{
+    p.drift+=p.ds; p.x+=p.vx+Math.cos(p.drift)*.2; p.y+=p.vy
+    if(p.x<-p.r*2||p.x>envW+p.r*2||p.y>envH+p.r) initFog(p,false)
+    const gr=ec.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r)
+    gr.addColorStop(0,`rgba(100,80,180,${p.alpha})`); gr.addColorStop(1,'rgba(60,40,120,0)')
+    ec.fillStyle=gr; ec.beginPath(); ec.arc(p.x,p.y,p.r,0,Math.PI*2); ec.fill()
+  })
+  plutoIce.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy; p.rot+=.004
+    if(p.y>envH+8) initPlutoIce(p,false)
+    ec.save(); ec.translate(p.x,p.y); ec.rotate(p.rot)
+    ec.beginPath()
+    for(let i=0;i<6;i++){const a=i*Math.PI/3;ec.lineTo(Math.cos(a)*p.size,Math.sin(a)*p.size)}
+    ec.closePath()
+    ec.strokeStyle=`rgba(180,160,255,${p.alpha})`; ec.lineWidth=.6; ec.stroke()
+    ec.restore()
+  })
+}
+
+/* ── JUPITER — swirling gas bands ── */
+let jBands=[],jStorms=[]
+function initBand(p,rnd){
+  p.y=rnd?Math.random()*envH:Math.random()*envH
+  p.speed=(Math.random()-.5)*.4
+  p.h=Math.random()*30+8; p.alpha=Math.random()*.08+.03
+  const cols=['rgba(200,130,60,','rgba(180,100,50,','rgba(220,160,80,','rgba(160,90,40,','rgba(240,180,100,']
+  p.col=cols[Math.floor(Math.random()*cols.length)]
+  p.offset=Math.random()*envW
+}
+function initStorm(p,rnd){
+  p.x=rnd?Math.random()*envW:Math.random()*envW
+  p.y=rnd?Math.random()*envH:Math.random()*envH
+  p.r=Math.random()*40+20; p.angle=0; p.speed=Math.random()*.015+.008
+  p.alpha=Math.random()*.1+.04
+  p.col=Math.random()>.5?'rgba(220,140,60,':'rgba(180,80,40,'
+}
+jBands=makeParticles(20,p=>initBand(p,true))
+jStorms=makeParticles(5,p=>initStorm(p,true))
+function drawJupiter(t){
+  ec.clearRect(0,0,envW,envH)
+  jBands.forEach(p=>{
+    p.y+=p.speed
+    if(p.y>envH+p.h) p.y=-p.h
+    if(p.y<-p.h) p.y=envH+p.h
+    ec.fillStyle=p.col+p.alpha+')'
+    ec.fillRect(0,p.y,envW,p.h)
+  })
+  jStorms.forEach(p=>{
+    p.angle+=p.speed
+    const ex=Math.cos(p.angle)*p.r*.6, ey=Math.sin(p.angle)*p.r*.3
+    const g=ec.createRadialGradient(p.x+ex,p.y+ey,0,p.x,p.y,p.r)
+    g.addColorStop(0,p.col+p.alpha*2+')'); g.addColorStop(1,p.col+'0)')
+    ec.fillStyle=g; ec.beginPath(); ec.arc(p.x,p.y,p.r,0,Math.PI*2); ec.fill()
+  })
+}
+
+/* ── loop ── */
+let envT=0
+function envLoop(){
+  envT+=.016
+  const env=ENVS[envIdx]
+  if(env && env.fn) env.fn(envT)
+  envAnim=requestAnimationFrame(envLoop)
+}
+envLoop()
+
+const ENV_ICONS=ENVS.map(e=>e.icon)
+function cycleEnv(){
+  envIdx=(envIdx+1)%ENVS.length
+  const env=ENVS[envIdx]
+  document.getElementById('env-btn').textContent=env.icon
+  document.getElementById('env-tooltip').textContent='ENV: '+env.name
+  if(envIdx===0){
+    envCanvas.classList.remove('show')
+    setTimeout(()=>ec.clearRect(0,0,envW,envH),800)
+  } else {
+    ec.clearRect(0,0,envW,envH)
+    envCanvas.classList.add('show')
+  }
+  toast('Environment: '+env.name)
+}
+window.cycleEnv=cycleEnv
+
+/* ══════════════════════════════════
+   TABS
+══════════════════════════════════ */
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'))
+    document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('on'))
+    tab.classList.add('on')
+    document.getElementById('pane-'+tab.dataset.t)?.classList.add('on')
+  })
+})
+
+/* ══════════════════════════════════
+   PROFILE MENU
+══════════════════════════════════ */
+const avatarBtn=document.getElementById('avatar-btn')
+const profileMenu=document.getElementById('profile-menu')
+const lbProfileDrop=document.getElementById('lb-profile-drop')
+let profileOpen=false, lbProfileOpen=false
+
+avatarBtn.addEventListener('click',e=>{
+  e.stopPropagation()
+  profileOpen=!profileOpen
+  profileMenu.classList.toggle('open',profileOpen)
+  if(!profileOpen){ lbProfileOpen=false; lbProfileDrop.classList.remove('open') }
+  closeFooterLb()
+})
+
+document.getElementById('pm-lb-btn').addEventListener('click',e=>{
+  e.stopPropagation()
+  lbProfileOpen=!lbProfileOpen
+  lbProfileDrop.classList.toggle('open',lbProfileOpen)
+})
+
+function closeLbProfile(){
+  lbProfileOpen=false
+  lbProfileDrop.classList.remove('open')
+}
+window.closeLbProfile=closeLbProfile
+
+document.addEventListener('click',e=>{
+  if(!profileMenu.contains(e.target)&&!lbProfileDrop.contains(e.target)&&e.target!==avatarBtn){
+    profileOpen=false; profileMenu.classList.remove('open')
+    lbProfileOpen=false; lbProfileDrop.classList.remove('open')
+  }
+})
+
+/* ══════════════════════════════════
+   FOOTER LEADERBOARD
+══════════════════════════════════ */
+const lbFooterDrop=document.getElementById('lb-footer-drop')
+let lbFooterOpen=false
+function toggleFooterLb(){
+  lbFooterOpen=!lbFooterOpen
+  lbFooterDrop.classList.toggle('open',lbFooterOpen)
+  profileOpen=false; profileMenu.classList.remove('open')
+  lbProfileOpen=false; lbProfileDrop.classList.remove('open')
+}
+function closeFooterLb(){lbFooterOpen=false;lbFooterDrop.classList.remove('open')}
+window.toggleFooterLb=toggleFooterLb
+document.addEventListener('click',e=>{
+  if(!lbFooterDrop.contains(e.target)&&e.target.id!=='rank-btn') closeFooterLb()
+})
+
+/* ══════════════════════════════════
+   THEME CYCLE
+══════════════════════════════════ */
+const THEMES=['drakuta','dark']
+const THEME_LABELS={'drakuta':'DRAKUTA THEME','dark':'DARK MODE'}
+let themeIdx=0
+function cycleTheme(){
+  themeIdx=(themeIdx+1)%THEMES.length
+  const t=THEMES[themeIdx]
+  document.documentElement.setAttribute('data-theme',t)
+  document.getElementById('theme-tooltip').textContent=THEME_LABELS[t]
+  toast('Theme: '+THEME_LABELS[t])
+}
+window.cycleTheme=cycleTheme
+
+/* ══════════════════════════════════
+   PENDING FLOW
+   Client → DRAKUTA assigns devs → Dev accepts/declines
+   → accepted info "sent to DB" → Admin confirms → moves to Active
+══════════════════════════════════ */
+let pendStats={waiting:6, accepted:0, confirmed:0}
+
+function updatePendStats(){
+  const items=document.querySelectorAll('.pend-item')
+  let waiting=0,accepted=0
+  items.forEach(r=>{
+    const s=r.dataset.state
+    if(s==='waiting') waiting++
+    if(s==='accepted') accepted++
+  })
+  pendStats.waiting=waiting; pendStats.accepted=accepted
+  document.getElementById('pend-count').textContent=waiting+accepted
+  document.getElementById('pend-accepted').textContent=accepted
+  document.getElementById('pend-awaiting').textContent=waiting
+}
+
+function pendAction(rowId, action){
+  const row=document.getElementById(rowId)
+  if(!row||row.dataset.state!=='waiting') return
+
+  const name=row.dataset.name
+  const client=row.dataset.client
+  const badge=row.querySelector('.pend-badge')
+  const actions=row.querySelector('.pend-actions')
+
+  if(action==='yes'){
+    row.dataset.state='accepted'
+    // Update badge
+    badge.style.cssText='background:rgba(0,229,180,.15);color:var(--teal);border:1px solid rgba(0,229,180,.3);font-family:var(--fm);font-size:7px;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;border-radius:100px;white-space:nowrap;flex-shrink:0'
+    badge.textContent='ACCEPTED'
+    // Replace buttons with awaiting label
+    actions.innerHTML=`<span style="font-family:var(--fm);font-size:8px;letter-spacing:2px;color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:6px">
+      <span style="width:5px;height:5px;border-radius:50%;background:var(--teal);display:inline-block;animation:blink 1.5s ease-in-out infinite"></span>
+      SENT TO DB
+    </span>`
+    // Move to accepted section
+    const accSec=document.getElementById('pend-accepted-section')
+    const accList=document.getElementById('accepted-list')
+    accSec.style.display='block'
+    // Clone row into accepted section with "awaiting admin" state
+    const clone=document.createElement('div')
+    clone.className='proj-row'
+    clone.style.opacity='.7'
+    clone.innerHTML=`
+      <div class="proj-color" style="background:var(--teal)"></div>
+      <div class="proj-info">
+        <div class="proj-name">${name}</div>
+        <div class="proj-meta">CLIENT: ${client} · YOUR RESPONSE SENT TO DRAKUTA ADMIN</div>
+      </div>
+      <span style="font-family:var(--fm);font-size:7px;letter-spacing:2px;color:var(--muted);padding:4px 10px;border-radius:100px;border:1px solid var(--border);white-space:nowrap">⏳ AWAITING CONFIRM</span>
+      <button onclick="adminConfirm(this,'${name}','${client}')" style="font-family:var(--fm);font-size:8px;letter-spacing:1px;padding:6px 12px;border-radius:7px;background:rgba(124,106,247,.1);border:1px solid rgba(124,106,247,.3);color:var(--purple);cursor:none;transition:all .25s" onmouseenter="document.body.classList.add('cur-hover')" onmouseleave="document.body.classList.remove('cur-hover')">⚡ CONFIRM (ADMIN)</button>
+    `
+    accList.appendChild(clone)
+    updatePendStats()
+    toast(`✓ Accepted — ${name} sent to database`)
+
+  } else {
+    row.dataset.state='declined'
+    badge.style.cssText='background:rgba(240,112,106,.15);color:#f0706a;border:1px solid rgba(240,112,106,.3);font-family:var(--fm);font-size:7px;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;border-radius:100px;white-space:nowrap;flex-shrink:0'
+    badge.textContent='DECLINED'
+    actions.innerHTML=''
+    row.style.opacity='.45'
+    updatePendStats()
+    toast(`✕ Declined — ${name}`)
+  }
+}
+window.pendAction=pendAction
+
+/* Admin confirm — simulates admin side approval, moves to Active tab */
+function adminConfirm(btn, name, client){
+  const confirmedRow=btn.closest('.proj-row')
+  if(!confirmedRow) return
+
+  // Animate confirm
+  btn.textContent='✓ CONFIRMED'
+  btn.style.background='rgba(0,229,180,.15)'
+  btn.style.borderColor='rgba(0,229,180,.4)'
+  btn.style.color='var(--teal)'
+  btn.style.pointerEvents='none'
+
+  setTimeout(()=>{
+    // Remove from accepted list
+    confirmedRow.style.transition='opacity .4s,transform .4s'
+    confirmedRow.style.opacity='0'
+    confirmedRow.style.transform='translateX(10px)'
+    setTimeout(()=>{
+      confirmedRow.remove()
+      // Check if accepted list is empty
+      if(!document.getElementById('accepted-list').children.length)
+        document.getElementById('pend-accepted-section').style.display='none'
+    },400)
+
+    // Add to Active tab
+    const activeList=document.querySelector('#pane-active .proj-list')
+    const newRow=document.createElement('div')
+    newRow.className='proj-row'
+    newRow.style.borderColor='rgba(0,229,180,.3)'
+    newRow.innerHTML=`
+      <div class="proj-color" style="background:var(--teal)"></div>
+      <div class="proj-info">
+        <div class="proj-name">${name} <span style="font-size:9px;opacity:.6;font-family:var(--fm)">NEW</span></div>
+        <div class="proj-meta">CLIENT: ${client.toUpperCase()} · JUST CONFIRMED · STARTING SOON</div>
+      </div>
+      <div class="proj-badge" style="background:rgba(0,229,180,.1);color:var(--teal);border:1px solid rgba(0,229,180,.2)">STARTING</div>
+      <div class="proj-pct" style="color:var(--teal)">0%</div>
+    `
+    newRow.style.opacity='0'
+    newRow.style.transform='translateY(-8px)'
+    activeList.prepend(newRow)
+    setTimeout(()=>{newRow.style.transition='opacity .5s,transform .5s';newRow.style.opacity='1';newRow.style.transform='translateY(0)'},50)
+
+    // Bump active count
+    const nc=document.getElementById('na')
+    nc.textContent=parseInt(nc.textContent)+1
+
+    // Update confirmed stat
+    pendStats.confirmed++
+    document.getElementById('pend-confirmed').textContent=pendStats.confirmed
+    pendStats.accepted--
+    document.getElementById('pend-accepted').textContent=Math.max(0,pendStats.accepted)
+
+    toast(`🚀 ${name} confirmed — moved to Active!`)
+  },600)
+}
+window.adminConfirm=adminConfirm
+
+/* ══════════════════════════════════
+   CLOCK + SESSION
+══════════════════════════════════ */
+function tick(){
+  const n=new Date()
+  document.getElementById('t-clk').textContent=`${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}:${String(n.getSeconds()).padStart(2,'0')}`
+}
+setInterval(tick,1000);tick()
+let ss=0
+setInterval(()=>{ss++;const m=String(Math.floor(ss/60)).padStart(2,'0'),s=String(ss%60).padStart(2,'0');document.getElementById('sess').textContent=`SESSION ${m}:${s}`},1000)
+
+/* XP */
+setTimeout(()=>document.getElementById('xpf').style.width='67%',600)
+
+/* TOAST */
+function toast(t){
+  const el=document.getElementById('toast')
+  el.textContent=t;el.classList.add('on')
+  clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2400)
+}
+window.toast=toast
+
+/* row clicks */
+document.querySelectorAll('#pane-active .proj-row,#pane-completed .proj-row,#pane-contributed .proj-row').forEach(r=>{
+  r.addEventListener('click',()=>toast(r.querySelector('.proj-name').textContent+' — opening project...'))
+})
+</script>
+</body>
+</html>

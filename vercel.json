@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "rewrites": [
+    { "source": "/auth/signup", "destination": "/api/auth/signup" },
+    { "source": "/auth/login",  "destination": "/api/auth/login"  },
+    { "source": "/auth/google", "destination": "/api/auth/google" },
+    { "source": "/auth/google/callback", "destination": "/api/auth/google-callback" }
+  ],
+  "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin",  "value": "https://drakuta.in" },
+        { "key": "Access-Control-Allow-Methods", "value": "POST, GET, OPTIONS" },
+        { "key": "Access-Control-Allow-Headers", "value": "Content-Type, Authorization" }
+      ]
+    }
+  ]
+}
