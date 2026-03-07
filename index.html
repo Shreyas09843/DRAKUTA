@@ -1394,7 +1394,31 @@ function switchModal(from, to) {
 function handleOverlayClick(e, type) {
   if (e.target === document.getElementById('modal-' + type)) closeModal(type);
 }
+// --- NEW GOOGLE LOGIN FIX ---
+window.addEventListener('load', () => {
+    // 1. Check if URL has a token (from Google)
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token');
 
+    if (token) {
+        // 2. Save token to memory
+        localStorage.setItem('token', token);
+        console.log("Saved Google Login Token!");
+
+        // 3. Clean the URL (remove ?token=...)
+        window.history.replaceState({}, document.title, window.location.pathname);
+
+        // 4. Force the UI to update
+        // Note: If you have a function named checkAuth() or updateNav(), call it here.
+        if (typeof checkAuth === 'function') {
+            checkAuth();
+        } else {
+            // Fallback: Reload page to force logged-in state
+            window.location.reload();
+        }
+    }
+});
+// -----------------------------
 // Close on Escape key
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
