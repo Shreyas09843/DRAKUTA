@@ -1163,7 +1163,7 @@ updateBudget(20);
 const API_BASE =
   window.DRAKUTA_API_BASE ||
   localStorage.getItem('DRAKUTA_API_BASE') ||
-  'http://localhost:4000';
+  'https://drakuta-api.onrender.com';
 
 function getSession(){
   try { const raw=localStorage.getItem('DRAKUTA_SESSION'); return raw?JSON.parse(raw):null; }
