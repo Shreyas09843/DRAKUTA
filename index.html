@@ -1439,6 +1439,47 @@ function clearSession() {
   localStorage.removeItem('DRAKUTA_SESSION');
 }
 
+/* Read JWT token from URL after OAuth redirect and persist session */
+(function syncTokenFromUrl() {
+  try {
+    const url = new URL(window.location.href);
+    const params = url.searchParams;
+    const token = params.get('token');
+    if (!token) return;
+
+    const existing = getSession() || {};
+    const email = params.get('email');
+    const role = params.get('role');
+    const fullName = params.get('full_name') || params.get('fullName');
+
+    const session = {
+      ...existing,
+      token,
+      user: {
+        ...(existing.user || {}),
+        ...(email ? { email } : {}),
+        ...(role ? { role } : {}),
+        ...(fullName ? { full_name: fullName } : {}),
+      },
+    };
+
+    setSession(session);
+
+    // Clean token (and optional user fields) from URL while preserving other params
+    params.delete('token');
+    params.delete('email');
+    params.delete('role');
+    params.delete('full_name');
+    params.delete('fullName');
+
+    const newSearch = params.toString();
+    const newUrl = url.pathname + (newSearch ? '?' + newSearch : '') + url.hash;
+    window.history.replaceState({}, document.title, newUrl);
+  } catch (e) {
+    // ignore URL/session errors
+  }
+})();
+
 async function apiPost(path, body) {
   const res = await fetch(API_BASE + path, {
     method: 'POST',
