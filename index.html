@@ -1439,7 +1439,7 @@ function clearSession() {
   localStorage.removeItem('DRAKUTA_SESSION');
 }
 
-/* Read JWT token from URL after OAuth redirect and persist session */
+/* Read JWT token from URL after OAuth redirect and persist BEFORE any auth checks */
 (function syncTokenFromUrl() {
   try {
     const url = new URL(window.location.href);
@@ -1447,16 +1447,47 @@ function clearSession() {
     const token = params.get('token');
     if (!token) return;
 
+    // Store raw token for any consumers expecting it directly
+    try {
+      localStorage.setItem('token', token);
+    } catch (_) {}
+
+    // Optionally decode JWT payload to hydrate user info
+    let decodedUser = null;
+    try {
+      const parts = token.split('.');
+      if (parts.length >= 2) {
+        let base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+        while (base64.length % 4) base64 += '=';
+        const json = atob(base64);
+        const payload = JSON.parse(json);
+        decodedUser = payload.user || payload;
+      }
+    } catch (_) {
+      decodedUser = null;
+    }
+
     const existing = getSession() || {};
-    const email = params.get('email');
-    const role = params.get('role');
-    const fullName = params.get('full_name') || params.get('fullName');
+    const email =
+      params.get('email') ||
+      (decodedUser && decodedUser.email) ||
+      (existing.user && existing.user.email);
+    const role =
+      params.get('role') ||
+      (decodedUser && decodedUser.role) ||
+      (existing.user && existing.user.role);
+    const fullNameParam = params.get('full_name') || params.get('fullName');
+    const fullName =
+      fullNameParam ||
+      (decodedUser && (decodedUser.full_name || decodedUser.fullName || decodedUser.name)) ||
+      (existing.user && existing.user.full_name);
 
     const session = {
       ...existing,
       token,
       user: {
         ...(existing.user || {}),
+        ...(decodedUser || {}),
         ...(email ? { email } : {}),
         ...(role ? { role } : {}),
         ...(fullName ? { full_name: fullName } : {}),
@@ -1475,6 +1506,11 @@ function clearSession() {
     const newSearch = params.toString();
     const newUrl = url.pathname + (newSearch ? '?' + newSearch : '') + url.hash;
     window.history.replaceState({}, document.title, newUrl);
+
+    // Immediately reflect logged-in UI
+    if (typeof applyAuthUI === 'function') {
+      applyAuthUI();
+    }
   } catch (e) {
     // ignore URL/session errors
   }
