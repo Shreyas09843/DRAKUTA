@@ -110,33 +110,11 @@ export default async function handler(req, res) {
 
   const token = signAccessToken(userRow);
 
-  const sessionPayload = JSON.stringify({
-    token,
-    user: {
-      id: userRow.id,
-      email: userRow.email,
-      role: userRow.role,
-      full_name: userRow.full_name || '',
-    },
-  });
-
-  const html = `<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><title>Signing in...</title></head>
-<body>
-<script>
-try {
-  localStorage.setItem('DRAKUTA_SESSION', ${JSON.stringify(sessionPayload)});
-} catch(e) {}
-window.location.replace(${JSON.stringify(frontendRedirect)});
-</script>
-<noscript>
-  <meta http-equiv="refresh" content="0;url=${frontendRedirect}">
-</noscript>
-</body>
-</html>`;
-
-  res.setHeader('Content-Type', 'text/html');
-  return res.status(200).send(html);
+  // --- THE FIX IS HERE ---
+  // Instead of sending HTML/Script, we redirect with the token in the URL.
+  // This allows the frontend (drakuta.in) to catch it using the script we added earlier.
+  
+  const redirectUrl = `${frontendRedirect}?token=${token}&role=${userRow.role}`;
+  
+  return res.redirect(302, redirectUrl);
 }
-
