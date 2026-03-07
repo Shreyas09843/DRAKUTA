@@ -28,3 +28,10 @@ export function verifyOAuthState(state) {
   return jwt.verify(state, secret);
 }
 
+export function verifyAccessToken(token) {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error('Missing JWT_SECRET');
+
+  return jwt.verify(token, secret);
+}
+

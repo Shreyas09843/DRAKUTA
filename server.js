@@ -4,6 +4,9 @@ import login from './api/auth/login.js';
 import signup from './api/auth/signup.js';
 import google from './api/auth/google.js';
 import googleCallback from './api/auth/google-callback.js';
+import developerProfile from './api/developer/profile.js';
+import projects from './api/projects.js';
+import contact from './api/contact.js';
 
 const app = express();
 
@@ -23,6 +26,11 @@ app.post('/api/auth/login', (req, res) => login(req, res));
 app.post('/api/auth/signup', (req, res) => signup(req, res));
 app.get('/api/auth/google', (req, res) => google(req, res));
 app.get('/api/auth/google-callback', (req, res) => googleCallback(req, res));
+
+// Form submission routes
+app.post('/developer/profile', (req, res) => developerProfile(req, res));
+app.post('/projects', (req, res) => projects(req, res));
+app.post('/api/contact', (req, res) => contact(req, res));
 
 const port = Number(process.env.PORT || 5000);
 app.listen(port, () => {

@@ -1,12 +1,14 @@
 // api/_cors.js — handles CORS preflight for all routes
 
-const allowedOrigins = [
+const ALLOWED_ORIGINS = [
     'http://127.0.0.1:5500',
     'http://localhost:5500',
     'http://localhost:3000',
+    'http://127.0.0.1:3000',
     'https://drakuta.vercel.app',
-    'https://drakuta.in',          // <-- ADD THIS
-    'https://www.drakuta.in'       // <-- ADD THIS
+    'https://drakuta.in',
+    'https://www.drakuta.in',
+    'https://drakuta-api.onrender.com'
 ];
 
 export function setCorsHeaders(req, res) {
@@ -26,4 +28,3 @@ export function handlePreflight(req, res) {
   }
   return false;
 }
-

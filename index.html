@@ -29,22 +29,6 @@
     color: var(--text);
     font-family: 'Syne', sans-serif;
     overflow-x: hidden;
-    cursor: none;
-  }
-
-  /* ── CUSTOM CURSOR ── */
-  #cursor {
-    position: fixed; top: 0; left: 0; width: 12px; height: 12px;
-    background: var(--accent); border-radius: 50%; pointer-events: none;
-    z-index: 9999; transform: translate(-50%,-50%);
-    transition: transform 0.15s, width 0.3s, height 0.3s, background 0.3s;
-    mix-blend-mode: screen;
-  }
-  #cursor-ring {
-    position: fixed; top: 0; left: 0; width: 36px; height: 36px;
-    border: 1.5px solid rgba(79,195,247,0.5); border-radius: 50%; pointer-events: none;
-    z-index: 9998; transform: translate(-50%,-50%);
-    transition: transform 0.4s cubic-bezier(0.2,1,0.3,1), width 0.4s, height 0.4s;
   }
 
   /* ── WATER CANVAS ── */
@@ -101,7 +85,7 @@
     padding: 10px 22px; border-radius: 100px;
     font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: 1px;
     color: rgba(232,234,246,0.8); text-decoration: none;
-    transition: all 0.3s; cursor: none;
+    transition: all 0.3s; cursor: pointer;
     position: relative; overflow: hidden;
   }
   .nav-btn::before {
@@ -115,7 +99,7 @@
     padding: 10px 22px; border-radius: 100px;
     font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: 1px;
     color: rgba(232,234,246,0.85); border: 1px solid rgba(255,255,255,0.18);
-    background: transparent; cursor: none;
+    background: transparent; cursor: pointer;
     transition: all 0.3s;
   }
   .nav-btn-signin:hover { background: rgba(255,255,255,0.07); color: #fff; border-color: rgba(255,255,255,0.35); }
@@ -125,7 +109,7 @@
     font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: 1px; font-weight: 700;
     color: #000; border: none;
     background: linear-gradient(135deg, var(--accent), var(--accent2));
-    cursor: none; transition: all 0.3s;
+    cursor: pointer; transition: all 0.3s;
     box-shadow: 0 0 20px rgba(79,195,247,0.3);
   }
   .nav-btn-signup:hover { transform: translateY(-1px); box-shadow: 0 0 32px rgba(79,195,247,0.55); }
@@ -171,7 +155,7 @@
     background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
     color: var(--muted); font-size: 16px;
     display: flex; align-items: center; justify-content: center;
-    cursor: none; transition: all 0.25s; z-index: 2;
+    cursor: pointer; transition: all 0.25s; z-index: 2;
   }
   .modal-close:hover { background: rgba(255,255,255,0.12); color: #fff; transform: rotate(90deg); }
 
@@ -214,7 +198,7 @@
     border: 1px solid rgba(255,255,255,0.1);
     border-radius: 12px; padding: 14px 18px;
     color: var(--text); font-family: 'Syne', sans-serif; font-size: 14px;
-    outline: none; cursor: none;
+    outline: none; cursor: pointer;
     transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
     width: 100%;
   }
@@ -229,7 +213,7 @@
     font-family: 'Space Mono', monospace; font-size: 10px;
     color: var(--muted); text-align: right; display: block;
     margin-top: -10px; margin-bottom: 28px;
-    cursor: none; transition: color 0.2s;
+    cursor: pointer; transition: color 0.2s;
     text-decoration: none;
   }
   .modal-forgot:hover { color: var(--accent); }
@@ -239,7 +223,7 @@
     font-family: 'Space Mono', monospace; font-size: 12px;
     font-weight: 700; letter-spacing: 1px;
     background: linear-gradient(135deg, var(--accent), var(--accent2));
-    color: #000; cursor: none;
+    color: #000; cursor: pointer;
     transition: all 0.3s; box-shadow: 0 0 24px rgba(79,195,247,0.3);
     position: relative; z-index: 1;
   }
@@ -259,7 +243,7 @@
     color: var(--muted); letter-spacing: 1px;
   }
   .modal-switch-link {
-    color: var(--accent); cursor: none; text-decoration: none;
+    color: var(--accent); cursor: pointer; text-decoration: none;
     transition: opacity 0.2s; font-weight: 700;
   }
   .modal-switch-link:hover { opacity: 0.75; }
@@ -273,14 +257,17 @@
   .modal-terms a:hover { color: var(--accent); }
 
   /* toast */
-  .modal-toast {
-    position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
+  .modal-toast, .page-toast {
+    position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(20px);
     background: rgba(0,229,180,0.15); border: 1px solid rgba(0,229,180,0.3);
-    color: var(--accent3); font-family: 'Space Mono', monospace; font-size: 10px;
-    letter-spacing: 1px; padding: 10px 20px; border-radius: 100px;
-    opacity: 0; transition: all 0.4s; white-space: nowrap; z-index: 5;
+    color: var(--accent3); font-family: 'Space Mono', monospace; font-size: 11px;
+    letter-spacing: 1px; padding: 12px 24px; border-radius: 100px;
+    opacity: 0; transition: all 0.4s; white-space: nowrap; z-index: 10001;
+    pointer-events: none;
   }
-  .modal-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .modal-toast { position: absolute; bottom: 20px; z-index: 5; }
+  .modal-toast.show, .page-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .page-toast.error { background: rgba(255,107,107,0.15); border-color: rgba(255,107,107,0.3); color: #ff6b6b; }
 
   /* ── HERO ── */
   #hero {
@@ -320,7 +307,7 @@
     padding: 16px 40px; border-radius: 100px;
     background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
     color: #000; font-family: 'Space Mono', monospace; font-size: 13px;
-    font-weight: 700; letter-spacing: 1px; cursor: none;
+    font-weight: 700; letter-spacing: 1px; cursor: pointer;
     transition: all 0.3s; box-shadow: 0 0 30px rgba(79,195,247,0.35);
     border: none;
   }
@@ -328,7 +315,7 @@
   .btn-ghost {
     padding: 16px 40px; border-radius: 100px; color: var(--text);
     font-family: 'Space Mono', monospace; font-size: 13px; letter-spacing: 1px;
-    cursor: none; transition: all 0.3s;
+    cursor: pointer; transition: all 0.3s;
   }
   .btn-ghost:hover { background: rgba(255,255,255,0.08); }
 
@@ -470,7 +457,7 @@
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 60px;
   }
   .flip-card {
-    height: 340px; perspective: 1000px; cursor: none;
+    height: 340px; perspective: 1000px; cursor: pointer;
   }
   .flip-inner {
     width: 100%; height: 100%; position: relative;
@@ -563,7 +550,7 @@
   .btn-price {
     width: 100%; padding: 14px; border-radius: 100px; text-align: center;
     font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 700;
-    letter-spacing: 1px; cursor: none; transition: all 0.3s; border: none;
+    letter-spacing: 1px; cursor: pointer; transition: all 0.3s; border: none;
   }
   .btn-price-outline { background: transparent; border: 1px solid rgba(255,255,255,0.2); color: var(--text); }
   .btn-price-outline:hover { background: rgba(255,255,255,0.08); }
@@ -629,7 +616,7 @@
     width: 96px; height: 96px; border-radius: 50%; z-index: 20;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     font-family: 'Space Mono', monospace; font-size: 8px; letter-spacing: 1px; color: #000;
-    font-weight: 700; cursor: none; border: none;
+    font-weight: 700; cursor: pointer; border: none;
     background: linear-gradient(135deg, var(--accent), var(--accent2));
     box-shadow: 0 0 40px rgba(79,195,247,0.5), 0 0 80px rgba(79,195,247,0.2);
     transition: all 0.3s; animation: centerPulse 3s ease-in-out infinite;
@@ -646,7 +633,7 @@
     position: absolute; width: 64px; height: 64px;
     /* top/left set by JS so center of node is at position */
     margin-left: -32px; margin-top: -32px;
-    cursor: none; z-index: 15;
+    cursor: pointer; z-index: 15;
     transition: opacity 0.5s, filter 0.5s;
   }
   .orbital-node.dimmed { opacity: 0.3; filter: saturate(0.3); }
@@ -692,7 +679,7 @@
   .card-desc { font-size: 12px; color: var(--muted); line-height: 1.7; margin-bottom: 16px; }
   .card-action {
     display: inline-flex; align-items: center; gap: 6px;
-    padding: 9px 18px; border-radius: 100px; border: none; cursor: none;
+    padding: 9px 18px; border-radius: 100px; border: none; cursor: pointer;
     font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 700; letter-spacing: 1px;
     background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #000;
     transition: all 0.3s;
@@ -733,7 +720,7 @@
     align-items: flex-start;
     gap: 0;
     transition: transform 0.4s cubic-bezier(0.2,1,0.3,1), box-shadow 0.4s;
-    cursor: none;
+    cursor: pointer;
   }
   .choose-card:hover {
     transform: translateY(-10px);
@@ -858,15 +845,26 @@
     .choose-grid { grid-template-columns: 1fr; }
     section{ padding: 80px 24px; }
     nav{ padding: 0 20px; top: 12px; }
+    #hero{ padding: 100px 20px 60px; }
+    .hero-title{ font-size: clamp(48px, 10vw, 100px); letter-spacing: 2px; }
+    .section-title{ font-size: clamp(36px, 6vw, 60px); }
   }
 
   @media(max-width:600px){
-    nav { top: 10px; padding: 0 16px; align-items: flex-start; padding-top: 6px; }
+    nav { top: 10px; padding: 0 16px; flex-wrap: wrap; gap: 8px; }
     .logo-text { font-size: 22px; letter-spacing: 3px; }
     .logo-svg  { width: 56px; height: 56px; }
-    .nav-links { flex-direction: column; gap: 5px; align-items: flex-end; }
-    .nav-btn-signin { padding: 6px 13px; font-size: 10px; letter-spacing: 0.5px; }
-    .nav-btn-signup { padding: 6px 13px; font-size: 10px; letter-spacing: 0.5px; }
+    .nav-links { flex-direction: row; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .nav-btn-signin, .nav-btn-signup { padding: 6px 13px; font-size: 10px; letter-spacing: 0.5px; }
+    section{ padding: 60px 16px; }
+    #hero{ padding: 80px 16px 50px; }
+    .hero-title{ font-size: clamp(36px, 12vw, 72px); }
+    .hero-tagline{ font-size: clamp(14px, 3vw, 18px); }
+    .hero-sub{ font-size: 14px; }
+    .choose-card{ padding: 32px 24px; }
+    .choose-title{ font-size: 32px; }
+    .stat-row{ flex-direction: column; gap: 24px; }
+    .orbital-scene{ width: 100%; max-width: 400px; height: 400px; }
   }
 
   /* ── SOCIAL AUTH BUTTONS ── */
@@ -876,7 +874,7 @@
     width: 100%; padding: 13px 18px; border-radius: 12px;
     display: flex; align-items: center; justify-content: center; gap: 12px;
     font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 600;
-    cursor: none; transition: all 0.25s; border: 1px solid rgba(255,255,255,0.12);
+    cursor: pointer; transition: all 0.25s; border: 1px solid rgba(255,255,255,0.12);
     background: rgba(255,255,255,0.05); color: var(--text);
     position: relative; z-index: 1; overflow: hidden;
   }
@@ -911,8 +909,6 @@
 <div id="progress-bar"></div>
 
 <!-- Custom Cursor -->
-<div id="cursor"></div>
-<div id="cursor-ring"></div>
 
 <!-- Water Canvas -->
 <canvas id="water-canvas"></canvas>
@@ -964,8 +960,8 @@
 
       <div class="choose-grid reveal" id="choose-grid-unauth">
 
-        <!-- Developer Card -->
-        <a href="drakuta-developer.html" class="choose-card glass-deep choose-card--dev" style="text-decoration:none;">
+        <!-- Developer Card (requires login) -->
+        <a href="#" class="choose-card glass-deep choose-card--dev choose-card-unauth" data-target="drakuta-developer.html" style="text-decoration:none;">
           <div class="choose-card-glow choose-card-glow--dev"></div>
           <div class="choose-badge">FOR DEVELOPERS</div>
           <div class="choose-icon">
@@ -984,8 +980,8 @@
           </div>
         </a>
 
-        <!-- Client Card -->
-        <a href="drakuta-client.html" class="choose-card glass-deep choose-card--client" style="text-decoration:none;">
+        <!-- Client Card (requires login) -->
+        <a href="#" class="choose-card glass-deep choose-card--client choose-card-unauth" data-target="drakuta-client.html" style="text-decoration:none;">
           <div class="choose-card-glow choose-card-glow--client"></div>
           <div class="choose-badge" style="border-color:rgba(124,106,247,0.4);color:var(--accent2);">FOR CLIENTS</div>
           <div class="choose-icon">
@@ -1278,26 +1274,9 @@
 
 </div><!-- /page-wrap -->
 
-<script>
-/* ── CURSOR ── */
-const cursor = document.getElementById('cursor');
-const ring = document.getElementById('cursor-ring');
-let mx=0,my=0,rx=0,ry=0;
-document.addEventListener('mousemove',e=>{
-  mx=e.clientX; my=e.clientY;
-  cursor.style.left=mx+'px'; cursor.style.top=my+'px';
-});
-function animRing(){
-  rx+=(mx-rx)*0.12; ry+=(my-ry)*0.12;
-  ring.style.left=rx+'px'; ring.style.top=ry+'px';
-  requestAnimationFrame(animRing);
-}
-animRing();
-document.querySelectorAll('a,button,.flip-card,.orbital-node,.card-action,.choose-card,.modal-input,.modal-close').forEach(el=>{
-  el.addEventListener('mouseenter',()=>{ cursor.style.width='20px'; cursor.style.height='20px'; ring.style.width='56px'; ring.style.height='56px'; });
-  el.addEventListener('mouseleave',()=>{ cursor.style.width='12px'; cursor.style.height='12px'; ring.style.width='36px'; ring.style.height='36px'; });
-});
+<div class="page-toast" id="page-toast"></div>
 
+<script>
 /* ── SCROLL PROGRESS ── */
 const bar = document.getElementById('progress-bar');
 window.addEventListener('scroll',()=>{
@@ -1515,7 +1494,7 @@ function applyAuthUI() {
   if (!link || !badge || !glow || !icon || !title || !desc || !ctaText) return;
 
   if (role === 'client') {
-    link.href = 'drakuta-client.html';
+    link.href = '#';
     link.classList.remove('choose-card--dev');
     link.classList.add('choose-card--client');
     glow.classList.remove('choose-card-glow--dev');
@@ -1524,9 +1503,9 @@ function applyAuthUI() {
     badge.style.borderColor = 'rgba(124,106,247,0.4)';
     badge.style.color = 'var(--accent2)';
     icon.innerHTML = '<span>📦</span>';
-    title.textContent = 'Project';
-    desc.textContent = 'View your submitted project details (more coming soon).';
-    ctaText.textContent = 'Open Project';
+    title.textContent = 'Your Projects';
+    desc.textContent = 'View your submitted projects (coming soon).';
+    ctaText.textContent = 'View Projects';
   } else {
     link.href = 'developer.html';
     link.classList.remove('choose-card--client');
@@ -1537,9 +1516,9 @@ function applyAuthUI() {
     badge.style.borderColor = '';
     badge.style.color = '';
     icon.innerHTML = '<span>🧰</span>';
-    title.textContent = 'Workshop';
-    desc.textContent = 'Open your workshop and manage projects, requests, and progress.';
-    ctaText.textContent = 'Open Workshop';
+    title.textContent = 'Your Workspace';
+    desc.textContent = 'Open your workspace and manage projects, requests, and progress.';
+    ctaText.textContent = 'Open Workspace';
   }
 }
 
@@ -1637,6 +1616,41 @@ document.querySelectorAll('a[href^="#"]').forEach(a=>{
 
 /* Initial auth UI render */
 applyAuthUI();
+
+/* Open modal from query param (e.g. index.html?open=signin) */
+const urlParams=new URLSearchParams(window.location.search);
+if(urlParams.get('open')==='signin') openModal('signin');
+
+function showPageToast(msg, isError) {
+  const t = document.getElementById('page-toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.style.background = isError ? 'rgba(255,107,107,0.15)' : 'rgba(0,229,180,0.15)';
+  t.style.borderColor = isError ? 'rgba(255,107,107,0.3)' : 'rgba(0,229,180,0.3)';
+  t.style.color = isError ? '#ff6b6b' : 'var(--accent3)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* Restrict unauth cards: show message and open modal instead of navigating */
+document.querySelectorAll('.choose-card-unauth').forEach(card => {
+  card.addEventListener('click', e => {
+    e.preventDefault();
+    if (getSession()?.token) return;
+    showPageToast('Please log in or sign up to continue.', true);
+    openModal('signin');
+  });
+});
+
+/* Auth card: client shows "Coming Soon" on click */
+document.getElementById('auth-card-link')?.addEventListener('click', e => {
+  const sess = getSession();
+  if (!sess?.token) return;
+  if (sess.user?.role === 'client') {
+    e.preventDefault();
+    showPageToast('Coming Soon', false);
+  }
+});
 </script>
 </body>
 </html>
