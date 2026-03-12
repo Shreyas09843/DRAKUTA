@@ -4,7 +4,9 @@
     { "source": "/auth/signup", "destination": "/api/auth/signup" },
     { "source": "/auth/login",  "destination": "/api/auth/login"  },
     { "source": "/auth/google", "destination": "/api/auth/google" },
-    { "source": "/auth/google/callback", "destination": "/api/auth/google-callback" }
+    { "source": "/auth/google/callback", "destination": "/api/auth/google-callback" },
+    { "source": "/developer-apply", "destination": "/api/developer-apply" },
+    { "source": "/project-submit",  "destination": "/api/project-submit"  }
   ],
   "headers": [
     {

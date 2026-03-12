@@ -94,7 +94,9 @@ body::before{
 }
 .t-logo{font-family:var(--fd);font-size:22px;letter-spacing:5px;
   background:linear-gradient(135deg,#fff 0%,var(--cyan) 55%,var(--purple) 100%);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 8px rgba(79,195,247,0.3));transition:filter 0.3s ease;}
+.t-logo:hover{filter:drop-shadow(0 0 14px rgba(79,195,247,0.5));}
 
 .t-mid{display:flex;align-items:center;gap:16px;font-family:var(--fm);font-size:9px;letter-spacing:2px;color:var(--muted)}
 .t-pip{width:5px;height:5px;border-radius:50%;background:var(--teal);box-shadow:0 0 6px var(--teal);animation:blink 2s ease-in-out infinite}
@@ -476,6 +478,48 @@ body::before{
 
 @keyframes fi{from{opacity:0}to{opacity:1}}
 @keyframes fu{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══════════════════════════════════
+   MOBILE RESPONSIVE
+═══════════════════════════════════ */
+@media(max-width:768px){
+  html,body{overflow:auto;overflow-x:hidden;height:auto;}
+  #page{position:relative;inset:auto;min-height:100vh;}
+  #topbar{position:sticky;top:0;padding:0 16px;height:50px;}
+  .t-logo{font-size:18px;letter-spacing:3px;}
+  .t-mid{display:none;}
+  .t-uname,.t-ulvl{display:none;}
+  .t-av{width:28px;height:28px;font-size:12px;}
+  #body{flex-direction:column;padding:12px;gap:10px;overflow:visible;}
+  #theme-btn,#theme-tooltip,#env-btn,#env-tooltip{display:none;}
+  #explore-wrap{position:relative;right:auto;top:auto;margin-bottom:8px;}
+  #explore-btn{width:100%;justify-content:center;padding:10px 16px;font-size:15px;letter-spacing:3px;}
+  #glass-card{margin-top:0;border-radius:14px;}
+  #tabs{padding:0 12px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+  #tabs::-webkit-scrollbar{display:none;}
+  .tab{padding:12px 14px;font-size:8px;letter-spacing:2px;}
+  .tab-pane{padding:16px 14px;position:relative;inset:auto;}
+  #tab-body{overflow:visible;}
+  .tab-pane{display:none;}
+  .tab-pane.on{display:block;opacity:1;transform:none;}
+  .pane-summary{flex-wrap:wrap;gap:16px;padding-bottom:14px;}
+  .ps-val{font-size:24px;}
+  .proj-row{flex-wrap:wrap;gap:8px;padding:12px;}
+  .proj-name{font-size:10px;}
+  .proj-badge{font-size:7px;padding:2px 6px;}
+  #profile-menu{position:fixed;top:50px;right:8px;width:calc(100vw - 16px);max-width:280px;}
+  #bot{position:relative;padding:0 12px;height:auto;min-height:32px;flex-wrap:wrap;gap:4px;justify-content:center;}
+  .bot-item{font-size:7px;}
+}
+@media(max-width:400px){
+  #topbar{padding:0 10px;}
+  .t-logo{font-size:16px;letter-spacing:2px;}
+  #explore-btn{font-size:13px;padding:8px 12px;}
+  .tab{padding:10px 10px;font-size:7px;letter-spacing:1.5px;}
+  .tab-pane{padding:12px 10px;}
+  .ps-val{font-size:20px;}
+  .proj-row{padding:10px;}
+}
 </style>
 </head>
 <body>
@@ -488,7 +532,7 @@ body::before{
 
   <!-- TOPBAR -->
   <header id="topbar">
-    <div class="t-logo">DRAKUTA</div>
+    <div class="t-logo" style="display:flex;align-items:center;gap:10px;"><img src="assets/logo.png" alt="" style="width:32px;height:32px;object-fit:contain;filter:drop-shadow(0 0 8px rgba(79,195,247,0.4));">DRAKUTA</div>
     <div class="t-mid">
       <div class="t-pip"></div>
       <span>WORKSPACE</span>

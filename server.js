@@ -7,10 +7,19 @@ import googleCallback from './api/auth/google-callback.js';
 import developerProfile from './api/developer/profile.js';
 import projects from './api/projects.js';
 import contact from './api/contact.js';
+import developerApply from './api/developer-apply.js';
+import projectSubmit from './api/project-submit.js';
+import { setCorsHeaders } from './api/_cors.js';
 
 const app = express();
 
 app.use(express.json({ limit: '1mb' }));
+
+// Global CORS preflight handler — needed for all POST routes
+app.options('*', (req, res) => {
+  setCorsHeaders(req, res);
+  res.sendStatus(204);
+});
 
 // Health check (useful for Render/Railway)
 app.get('/healthz', (_req, res) => res.status(200).send('ok'));
@@ -27,10 +36,16 @@ app.post('/api/auth/signup', (req, res) => signup(req, res));
 app.get('/api/auth/google', (req, res) => google(req, res));
 app.get('/api/auth/google-callback', (req, res) => googleCallback(req, res));
 
-// Form submission routes
+// Form submission routes (auth required)
 app.post('/developer/profile', (req, res) => developerProfile(req, res));
 app.post('/projects', (req, res) => projects(req, res));
 app.post('/api/contact', (req, res) => contact(req, res));
+
+// Open form submissions (no auth required)
+app.post('/developer-apply', (req, res) => developerApply(req, res));
+app.post('/api/developer-apply', (req, res) => developerApply(req, res));
+app.post('/project-submit', (req, res) => projectSubmit(req, res));
+app.post('/api/project-submit', (req, res) => projectSubmit(req, res));
 
 const port = Number(process.env.PORT || 5000);
 app.listen(port, () => {
