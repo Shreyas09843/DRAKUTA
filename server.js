@@ -16,7 +16,7 @@ const app = express();
 app.use(express.json({ limit: '1mb' }));
 
 // Global CORS preflight handler — needed for all POST routes
-app.options('*', (req, res) => {
+app.options('{*path}', (req, res) => {
   setCorsHeaders(req, res);
   res.sendStatus(204);
 });
